@@ -45,6 +45,7 @@ abstract class FssWidget extends StatelessWidget {
       fssClass: fssClass,
       fssID: getIDForResolve(),
       fssType: fssType,
+      attributes: fssAttributes,
     );
 
     var content = !applicableStyles.visible
