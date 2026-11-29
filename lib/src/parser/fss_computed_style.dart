@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:fss/src/parser/fss_background_image_parser.dart';
 import 'package:fss/src/parser/fss_base.dart';
 import 'package:fss/src/parser/fss_border_parser.dart';
 import 'package:fss/src/parser/fss_gradient_parser.dart';
 import 'package:fss/src/parser/fss_parser.dart';
 import 'package:fss/src/parser/fss_property.dart';
-import 'package:fss/src/parser/fss_property_value.dart';
 import 'package:fss/src/parser/fss_rule_block.dart';
 import 'package:fss/src/parser/fss_shadow_parser.dart';
 import 'package:fss/src/parser/fss_size.dart';
+import 'package:fss/src/parser/fss_text_style_parser.dart';
 import 'package:fss/src/parser/fss_transform_parser.dart';
 
 /// Converts [FssRuleBlock] properties into Flutter styling objects.
@@ -74,42 +75,7 @@ class FssComputedStyle {
   }
 
   DecorationImage? _parseBackgroundImage() {
-    final imagePath = ruleBlock.get(FssProperty.background_image.name);
-    if (imagePath == null) {
-      return null;
-    }
-    if (imagePath.value.contains('gradient(')) {
-      return null;
-    }
-
-    final img = parseImageSource(imagePath);
-
-    var propValue = ruleBlock.get(FssProperty.background_repeat.name);
-    final repeat = propValue == null
-        ? ImageRepeat.repeat
-        : parseBackgroundRepeat(propValue);
-
-    propValue = ruleBlock.get(FssProperty.background_size.name);
-    final BoxFit? boxFit =
-        propValue == null ? null : parseBackgroundSize(propValue);
-
-    propValue = ruleBlock.get(FssProperty.background_position.name);
-    AlignmentGeometry align = Alignment.topLeft;
-    if (propValue != null) {
-      final parts = splitValues(ruleBlock, propValue.value);
-      final hor = parseTextAlign(FssPropertyValue('', parts[0]));
-      final vert = parts.length > 1
-          ? parseVertAlign(FssPropertyValue('', parts[1]))
-          : null;
-      align = combineAlignment(hor, vert) ?? Alignment.center;
-    }
-
-    return DecorationImage(
-      image: img,
-      repeat: repeat,
-      fit: boxFit,
-      alignment: align,
-    );
+    return FssBackgroundImageParser(ruleBlock).parseBackgroundImage();
   }
 
   Gradient? get backgroundGradient {
@@ -152,88 +118,7 @@ class FssComputedStyle {
   }
 
   TextStyle? _parseTextStyle() {
-    Color? color = ruleBlock.getColor(FssProperty.color.name);
-    FssPropertyValue? propValue;
-
-    final sfValue = ruleBlock.getString(FssProperty.font_style.name);
-    final fontStyle = (sfValue == null)
-        ? null
-        : ((sfValue == 'italic') ? FontStyle.italic : FontStyle.normal);
-
-    var fontFamily = ruleBlock.getString(FssProperty.font_family.name);
-    List<String>? fallbackFonts;
-    if (fontFamily != null) {
-      final fontFaces = splitFunctionParams(ruleBlock, fontFamily);
-      final fonts = fontFaces
-          .map((e) => e.trim())
-          .map((e) => e.startsWith('"') ? e.substring(1) : e)
-          .map((e) => e.endsWith('"') ? e.substring(0, e.length - 1) : e)
-          .map((e) => ruleBlock.resolveValue(e)!)
-          .toList();
-      fontFamily = fonts[0];
-      fallbackFonts = fonts.length > 1 ? fonts.sublist(1) : null;
-    }
-
-    final fontSize = ruleBlock.getSize(FssProperty.font_size.name);
-
-    propValue = ruleBlock.get(FssProperty.font_weight.name);
-    final fontWeight = (propValue == null) ? null : parseFontWeight(propValue);
-
-    propValue = ruleBlock.get(FssProperty.text_decoration_line.name);
-    final decoration =
-        (propValue == null) ? TextDecoration.none : parseTextDecLine(propValue);
-
-    propValue = ruleBlock.get(FssProperty.text_decoration_style.name);
-    final decorationStyle = (decoration == null || propValue == null)
-        ? null
-        : parseTextDecStyle(propValue);
-
-    final decorationColor = decoration == null
-        ? null
-        : ruleBlock.getColor(FssProperty.text_decoration_color.name);
-
-    final decorationThickness = decoration == null
-        ? null
-        : ruleBlock.getSize(FssProperty.text_decoration_thickness.name);
-
-    propValue = ruleBlock.get(FssProperty.text_shadow.name);
-    final shadows =
-        (propValue == null)
-            ? null
-            : [FssShadowParser(ruleBlock, _getBaseline()).parseShadow(propValue)];
-
-    Paint? outline;
-    final strokeWidth = ruleBlock.getSize(FssProperty.text_stroke_width.name);
-    final strokeCol = ruleBlock.getColor(FssProperty.text_stroke_color.name);
-    if (strokeWidth != null && strokeCol != null) {
-      outline = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..color = strokeCol;
-      color = null;
-    }
-
-    final letterSpacing = ruleBlock.getSize(FssProperty.letter_spacing.name);
-    final wordSpacing = ruleBlock.getSize(FssProperty.word_spacing.name);
-    final height = ruleBlock.getSize(FssProperty.height.name);
-
-    return TextStyle(
-      color: color,
-      fontStyle: fontStyle,
-      fontFamily: fontFamily,
-      fontSize: fontSize,
-      fontWeight: fontWeight,
-      fontFamilyFallback: fallbackFonts,
-      decoration: decoration,
-      decorationStyle: decorationStyle,
-      decorationColor: decorationColor,
-      decorationThickness: decorationThickness,
-      shadows: shadows,
-      foreground: outline,
-      letterSpacing: letterSpacing,
-      wordSpacing: wordSpacing,
-      height: height,
-    );
+    return FssTextStyleParser(ruleBlock, _getBaseline()).parseTextStyle();
   }
 
   TextAlign? get textAlign {
@@ -330,7 +215,6 @@ class FssComputedStyle {
   Matrix4? _parseTransformMatrix() {
     return FssTransformParser(ruleBlock, _getBaseline()).parseMatrix();
   }
-
 
   /// Get the CSS group opacity as a value between [0.0] and [1.0].
   ///
