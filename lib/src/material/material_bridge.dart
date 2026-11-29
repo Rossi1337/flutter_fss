@@ -275,12 +275,20 @@ class MaterialThemeBridge {
 }
 
 /// Adds a text theme rule for a given element type.
+///
+/// Only the font related properties are taken from the material text theme.
+/// The `color` is deliberately NOT copied into the rule: like in CSS, a text
+/// element without an explicit color must inherit it from its ancestors
+/// (e.g. a white `header` block). A default color is still guaranteed by the
+/// system defaults of the [FssTheme].
 void _addTextRule(String typeName, TextStyle? textTheme, List<FssRule> rules) {
   if (textTheme != null) {
+    final styles = _translateTextTheme({}, textTheme);
+    styles.remove(FssProperty.color.name);
     rules.add(
       FssRule(
         FssSelector(type: typeName),
-        FssRuleBlock(_translateTextTheme({}, textTheme)),
+        FssRuleBlock(styles),
       ),
     );
   }

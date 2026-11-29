@@ -1105,6 +1105,21 @@ void main() {
       );
     });
 
+    test('Parse lone min-* sizes keep constraints normalized', () {
+      const input = '''
+        test {
+           min-height: 100vh;
+           min-width: 10vw;
+        } ''';
+      final styles = parseStylesheet(input).first.properties;
+      final constraints = styles.constraints!;
+      expect(constraints.isNormalized, isTrue);
+      expect(constraints.minHeight, FssBase.dummyScreenHeight);
+      expect(constraints.maxHeight, double.infinity);
+      expect(constraints.minWidth, FssBase.dummyScreenWidth / 10);
+      expect(constraints.maxWidth, double.infinity);
+    });
+
     test('Parse relative sizes', () {
       const input = '''
         test { 

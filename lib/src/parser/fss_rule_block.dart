@@ -413,9 +413,11 @@ class FssRuleBlock {
           minWidth == null
       ? null
       : BoxConstraints(
-          maxHeight: maxHeight ?? 0.0,
+          // An unset maximum stays unbounded - like in CSS, a lone
+          // min-* value must not clamp the maximum down to zero.
+          maxHeight: maxHeight ?? double.infinity,
           minHeight: minHeight ?? 0.0,
-          maxWidth: maxWidth ?? 0.0,
+          maxWidth: maxWidth ?? double.infinity,
           minWidth: minWidth ?? 0.0,
         );
 
@@ -835,6 +837,13 @@ class FssRuleBlock {
     return Shadow(offset: Offset(dx, dy), color: color, blurRadius: blur);
   }
 
+  // TODO: support the common CSS box-shadow shorthand without an explicit
+  //       spread radius (e.g. `box-shadow: 0 6px 14px rgba(0,0,0,.35)`).
+  //       The parser positionally expects all five tokens
+  //       `offset-x offset-y blur spread color`, so a 4-token value
+  //       mis-parses the color as the spread size and raises an
+  //       FssException in strict mode. Detect a color token before the
+  //       spread slot and default spread to 0 in that case.
   BoxShadow _parseBoxShadow(FssPropertyValue valueDef, FssBase base) {
     // text-shadow: .2em .2em 0.3em #ccc;
     final values = splitValues(this, valueDef.value);
