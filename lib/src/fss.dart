@@ -61,7 +61,15 @@ class Fss<T extends FssHtmlTag> extends FssWidget {
         fssID: fssID,
         fssClass: fssClass,
         fssAttributes: fssAttributes,
-        child: (_content is Widget ? _content : FssSpan(_content.toString()))
+        child: (_content is Widget
+                ? _content
+                : FssSpan(
+                    _content.toString(),
+                    fssType: fssType,
+                    fssID: fssID,
+                    fssClass: fssClass,
+                    fssAttributes: fssAttributes,
+                  ))
             as Widget?,
       );
     }
