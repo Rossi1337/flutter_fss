@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:fss/src/parser/fss_parser.dart';
+import 'package:fss/src/parser/fss_background_value_parser.dart';
+import 'package:fss/src/parser/fss_declaration_parser.dart';
 import 'package:fss/src/parser/fss_property.dart';
 import 'package:fss/src/parser/fss_property_value.dart';
 import 'package:fss/src/parser/fss_rule_block.dart';
+import 'package:fss/src/parser/fss_text_value_parser.dart';
 
 /// Parses the `background-image` property (URL form) into a Flutter
 /// [DecorationImage], including `background-repeat`, `background-size` and

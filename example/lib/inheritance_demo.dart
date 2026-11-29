@@ -5,9 +5,10 @@ import 'package:fss/fss.dart';
 
 const styleSheet = '''
 
+/* Note: no color in the universal rule, otherwise it would match the
+   spans directly and there would be nothing left to inherit. */
 * {
   font-size: 20px;
-  color: black;
 }
 
 div.mybox {

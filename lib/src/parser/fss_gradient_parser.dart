@@ -2,14 +2,61 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:fss/src/parser/fss_angle.dart';
-import 'package:fss/src/parser/fss_parser.dart';
+import 'package:fss/src/parser/fss_color.dart';
+import 'package:fss/src/parser/fss_declaration_parser.dart';
 import 'package:fss/src/parser/fss_property_value.dart';
 import 'package:fss/src/parser/fss_rule_block.dart';
+import 'package:fss/src/parser/fss_size.dart';
 
 /// Parses CSS gradient definitions into Flutter [Gradient] objects.
 ///
 /// Supports the linear, radial and sweep gradient syntaxes used by the
 /// `background-image` property.
+/// Converts a degree value to an [Alignment] value.
+Alignment convertDegreeToAlignment(double degree) {
+  var result = degree;
+  result %= 360; // normalize to 360 and positive degrees
+  if (result < 0) {
+    result = 360 - result;
+  }
+  final modulo = result % 45.0;
+  final delta = modulo / 45.0;
+
+  if (result >= 0 && result < 45) {
+    return Alignment(delta * -1, 1.0);
+  } else if (result >= 45 && result < 90) {
+    return Alignment(-1.0, 1 - delta);
+  } else if (result >= 90 && result < 135) {
+    return Alignment(-1.0, delta * -1);
+  } else if (result >= 135 && result < 180) {
+    return Alignment(-1 + delta, -1.0);
+  } else if (result >= 180 && result < 225) {
+    return Alignment(delta, -1.0);
+  } else if (result >= 225 && result < 270) {
+    return Alignment(1.0, -1 + delta);
+  } else if (result >= 270 && result < 315) {
+    return Alignment(1.0, delta);
+  } else if (result >= 315 && result < 360) {
+    return Alignment(1 - delta, 1.0);
+  } else {
+    return Alignment.center;
+  }
+}
+
+/// Parses a gradient direction value.
+/// The value is a string like "top", "right", "bottom left" etc.
+double parseGradientTo(String dir) => switch (dir) {
+      'top' => 0.0,
+      'right top' => 45.0,
+      'right' => 90.0,
+      'bottom right' => 135.0,
+      'bottom' => 180.0,
+      'bottom left' => 225.0,
+      'left' => 270.0,
+      'left top' => 315.0,
+      _ => 0.0
+    };
+
 class FssGradientParser {
   const FssGradientParser(this.ruleBlock);
 

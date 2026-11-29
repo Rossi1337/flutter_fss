@@ -3,6 +3,17 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:fss/src/exception/fss_parse_exception.dart';
 import 'package:fss/src/parser/fss_base.dart';
+import 'package:fss/src/parser/fss_property_value.dart';
+
+/// Parses a size definition
+FssSize parseSizeDef(FssPropertyValue valueDef) =>
+    FssSize.parse(valueDef.value);
+
+/// Parses a size definition and returns the value in pixels.
+double parsePercent(FssPropertyValue valueDef) {
+  final def = parseSizeDef(valueDef);
+  return def.unit == '%' ? def.value / 100.0 : def.value;
+}
 
 /// Defines a length / size with unit
 ///
