@@ -274,8 +274,14 @@ related, and (c) a handful of everyday value types and properties.
 - **`opacity`** — *not present at all* (surprising omission for a styling
   layer; you can fake it via `rgba` backgrounds but not for text/content).
 - **`cursor`** — not present (minor on Flutter, but expected for parity).
-- **`calc()`, `min()`, `max()`, `clamp()`** — not supported → no
-  math-on-size expressions.
+- ~~**`calc()`, `min()`, `max()`, `clamp()`**~~ → **DONE** (first pass):
+  supported via `fss_value_function.dart` (tokenizing recursive-descent
+  evaluator) and wired into `FssSize.parse(def, {base})`, so every size
+  path (width/height, margin, padding, border width, font-size, shadows,
+  transforms, media queries) accepts the functions, including
+  `calc(var(--x) + 10px)`. `em`/`rem`/`vw`/`vh` resolve against the
+  usual `FssBase`. **`%` operands are not supported yet** (explicit
+  `FssParseException`; marker test in `test/fss_calc_test.dart`).
 - No `aspect-ratio`, no `gap`, no `filter`, no `backdrop-filter`, no `mix-blend-mode`.
 - **`box-shadow` shorthand without spread** — only the full 5-value form
   `offset-x offset-y blur spread color` parses. The common CSS shorthand that
@@ -320,7 +326,7 @@ related, and (c) a handful of everyday value types and properties.
 | Layout & positioning | **Out of scope / missing** (by design) |
 | Motion (transitions/animations) | **Missing** |
 | Interaction (hover/focus) | **Missing** (no pseudo-classes) |
-| Everyday extras (`opacity`, `calc`, `cursor`) | **Missing** |
+| Everyday extras (`opacity`, `calc`, `cursor`) | `opacity` + `calc()/min()/max()/clamp()` done (no `%` yet); `cursor` missing |
 
 ---
 
@@ -337,8 +343,9 @@ related, and (c) a handful of everyday value types and properties.
    `fss_border_value_parser`, `fss_content_parser`, plus size/color/gradient
    additions) in dedicated modules. Gradient parsing now lives next to the
    other value parsers in the parser layer.
-3. **Add the cheap, high-value missing properties**: `opacity`, `calc()`/
-   `min/max/clamp` on `FssSize`, `cursor`. `opacity` especially.
+3. **Add the cheap, high-value missing properties**: ~~`opacity`~~ (DONE),
+   ~~`calc()`/`min/max/clamp` on `FssSize`~~ (DONE, first pass – `%`
+   operands still open), `cursor`.
 4. **Extend selectors** with pseudo-classes that map to Flutter state
    (`:hover`/`:focus`/`:disabled` via a "state" param threaded through
    `resolveStyles`, mirroring how media is threaded) — this unlocks interactive

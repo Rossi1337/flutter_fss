@@ -4,10 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:fss/src/exception/fss_parse_exception.dart';
 import 'package:fss/src/parser/fss_base.dart';
 import 'package:fss/src/parser/fss_property_value.dart';
+import 'package:fss/src/parser/fss_value_function.dart';
 
 /// Parses a size definition
-FssSize parseSizeDef(FssPropertyValue valueDef) =>
-    FssSize.parse(valueDef.value);
+FssSize parseSizeDef(FssPropertyValue valueDef, {FssBase? base}) =>
+    FssSize.parse(valueDef.value, base: base);
 
 /// Parses a size definition and returns the value in pixels.
 double parsePercent(FssPropertyValue valueDef) {
@@ -60,8 +61,19 @@ class FssSize {
       };
 
   /// Parse a size definition from a string.
-  /// The string can be a size with unit or a special size like 'medium', 'small', etc.
-  factory FssSize.parse(String def) => switch (def) {
+  /// The string can be a size with unit, a special size like 'medium',
+  /// 'small', etc., or a value function expression (`calc()`, `min()`,
+  /// `max()`, `clamp()`).
+  ///
+  /// [base] is the size baseline used to evaluate `em`, `rem`, `vw`, `vh`
+  /// units inside value functions. It is only required when the expression
+  /// actually uses those units.
+  factory FssSize.parse(String def, {FssBase? base}) {
+    final value = def.trim();
+    if (isValueFunction(value)) {
+      return parseValueFunction(value, base: base);
+    }
+    return switch (value) {
         'medium' => const FssSize(0, 'absolute'),
         'small' => const FssSize(-1, 'absolute'),
         'x-small' => const FssSize(-2, 'absolute'),
@@ -72,8 +84,9 @@ class FssSize {
         'xxx-large' => const FssSize(4, 'absolute'),
         'larger' => const FssSize(1, 'relative'),
         'smaller' => const FssSize(-1, 'relative'),
-        _ => _parseSize(def),
+        _ => _parseSize(value),
       };
+  }
 
   static FssSize _parseSize(String def) {
     final m = RegExp(r'([+-]?[0-9\.]+)([a-z%]*)').matchAsPrefix(def.trim());

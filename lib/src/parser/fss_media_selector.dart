@@ -57,18 +57,21 @@ class FssMediaSelector extends FssSelector {
 
       switch (name) {
         case 'width':
-          final expected = parseSizeDef(FssPropertyValue(name, value))
+          final expected = parseSizeDef(FssPropertyValue(name, value),
+                  base: FssBase.fallback)
               .getPixelSize(FssBase.fallback);
           matched = _compare(media.size.width, operator, expected);
         case 'height':
-          final expected = parseSizeDef(FssPropertyValue(name, value))
+          final expected = parseSizeDef(FssPropertyValue(name, value),
+                  base: FssBase.fallback)
               .getPixelSize(FssBase.fallback);
           matched = _compare(media.size.height, operator, expected);
         case 'aspect-ratio':
           final parts = value.split('/'); // support value like this 16/9
           final expected = parts.length > 1
               ? (double.parse(parts[0].trim()) / double.parse(parts[1].trim()))
-              : parseSizeDef(FssPropertyValue(name, value))
+              : parseSizeDef(FssPropertyValue(name, value),
+                      base: FssBase.fallback)
                   .getPixelSize(FssBase.fallback);
           matched = _compare(
             media.size.width / media.size.height,
@@ -78,7 +81,8 @@ class FssMediaSelector extends FssSelector {
         case 'orientation':
           matched = (media.orientation.toString()) == value;
         case 'resolution':
-          final expected = parseSizeDef(FssPropertyValue(name, value))
+          final expected = parseSizeDef(FssPropertyValue(name, value),
+                  base: FssBase.fallback)
               .getPixelSize(FssBase.fallback);
           matched = _compare(media.devicePixelRatio, operator, expected);
         case 'prefers-contrast':
