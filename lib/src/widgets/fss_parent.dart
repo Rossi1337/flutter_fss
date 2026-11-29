@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:fss/src/parser/fss_rule_block.dart';
+import 'package:fss/src/parser/fss_computed_style.dart';
 
 /// This widget is a invisible node that is injected into the widget tree to support
 /// style inheritance.
 ///
 class FssParent extends InheritedWidget {
-  final FssRuleBlock? applicableStyles;
+  final FssComputedStyle? applicableStyles;
 
   /// Creates a new [FssParent] with the given [applicableStyles].
   const FssParent({
@@ -20,11 +20,15 @@ class FssParent extends InheritedWidget {
     // Rebuilding a widget does not mean its styles changed, and notifying
     // unconditionally would mark every descendant that depends on this
     // FssParent dirty, cascading rebuilds through the whole subtree.
-    return oldWidget.applicableStyles != applicableStyles;
+    //
+    // The [FssComputedStyle] wrapper itself is not value-compared; the
+    // underlying [FssRuleBlock] data carries the value equality.
+    return oldWidget.applicableStyles?.ruleBlock !=
+        applicableStyles?.ruleBlock;
   }
 
-  /// Returns the [FssRuleBlock] that is applicable to this [context].
-  static FssRuleBlock? of(BuildContext context) {
+  /// Returns the [FssComputedStyle] that is applicable to this [context].
+  static FssComputedStyle? of(BuildContext context) {
     final c = context.dependOnInheritedWidgetOfExactType<FssParent>();
     return c?.applicableStyles;
   }

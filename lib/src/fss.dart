@@ -86,7 +86,7 @@ class Fss<T extends FssHtmlTag> extends FssWidget {
     String? fssType,
     String? clazz,
     Map<String, String>? attr,
-    required FssWidgetBuilder builder,
+    required FssComputedBuilder builder,
   }) =>
       _FssBuilder(
         key: key,
@@ -124,7 +124,7 @@ class Fss<T extends FssHtmlTag> extends FssWidget {
     String? clazz,
     Map<String, String>? attr,
     Widget? child,
-    FssWidgetBuilder? builder,
+    FssComputedBuilder? builder,
   }) =>
       FssBlock(
         key: key,
@@ -195,7 +195,7 @@ class Fss<T extends FssHtmlTag> extends FssWidget {
     String? clazz,
     Map<String, String>? attr,
     Widget? child,
-    FssWidgetBuilder? builder,
+    FssComputedBuilder? builder,
   }) =>
       block(
         key: key,
@@ -248,7 +248,7 @@ class Fss<T extends FssHtmlTag> extends FssWidget {
     String? clazz,
     Map<String, String>? attr,
     Widget? child,
-    FssWidgetBuilder? builder,
+    FssComputedBuilder? builder,
   }) =>
       block(
         key: key,
@@ -268,10 +268,11 @@ class Fss<T extends FssHtmlTag> extends FssWidget {
 class _FssBuilder extends FssWidget {
   /// A builder to create the child widget.
   ///
-  /// The builder will have access to the applicable FssRule containing all
-  /// the styles. Use this if you want to configure your widget with styles.
-  /// If a [child] is defined the builder is ignored.
-  final FssWidgetBuilder builder;
+  /// The builder will receive a [FssComputedStyle] object which contains all
+  /// the pre-computed Flutter styling values with memoization. Use this if
+  /// you want to configure your widget with styles. If a [child] is defined
+  /// the builder is ignored.
+  final FssComputedBuilder builder;
 
   const _FssBuilder({
     super.key,
@@ -284,7 +285,7 @@ class _FssBuilder extends FssWidget {
 
   @override
   Widget buildContent(BuildContext context, FssRuleBlock applicableRule) {
-    return builder(context, applicableRule);
+    return builder(context, applicableRule.getComputedStyle());
   }
 }
 
@@ -312,12 +313,13 @@ FssRuleBlock resolveApplicableStyles({
 
   // Find parent container and get its styles for inheritance
   final parentStyles = FssParent.of(context);
+  final parentRuleBlock = parentStyles?.ruleBlock;
 
   return stylesheet.resolveStyles(
     matchId: fssID ?? '',
     matchClasses: fssClass ?? '',
     matchType: fssType ?? '',
-    parentStyles: parentStyles,
+    parentStyles: parentRuleBlock,
     attributes: attributes,
     media: media,
   );

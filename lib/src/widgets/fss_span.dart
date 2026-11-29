@@ -28,11 +28,12 @@ class FssSpan extends FssWidget {
 
   @override
   Widget buildContent(BuildContext context, FssRuleBlock applicableRule) {
+    final styles = applicableRule.getComputedStyle();
     return Text(
       applicableRule.transformText(data, nesting: nesting),
-      style: applicableRule.textStyle,
-      overflow: applicableRule.wrapText ? null : applicableRule.textOverflow,
-      softWrap: applicableRule.wrapText,
+      style: styles.textStyle,
+      overflow: applicableRule.textOverflow,
+      softWrap: true,
       textDirection: applicableRule.direction,
     );
   }

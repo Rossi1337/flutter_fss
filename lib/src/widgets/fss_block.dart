@@ -16,7 +16,7 @@ class FssBlock extends FssWidget {
   /// The builder will have access to the applicable FssRule containing all
   /// the styles. Use this if you want to configure your widget with styles.
   /// If a [child] is defined the builder is ignored.
-  final FssWidgetBuilder? builder;
+  final FssComputedBuilder? builder;
 
   /// Creates a new [FssBlock] with the given [builder] method.
   const FssBlock({
@@ -41,30 +41,29 @@ class FssBlock extends FssWidget {
 
   @override
   Widget buildContent(BuildContext context, FssRuleBlock applicableRule) {
-    final rule = applicableRule;
+    final styles = applicableRule.getComputedStyle();
     Widget? content = const SizedBox.shrink();
-    if (rule.contentVisible) {
-      content = child ?? builder?.call(context, applicableRule);
+    if (styles.contentVisible) {
+      content = child ?? builder?.call(context, styles);
     }
 
-    final boxShadow = rule.boxShadow;
     return Container(
-      padding: rule.padding,
-      margin: rule.margin,
-      width: rule.width,
-      height: rule.height,
-      transform: rule.transformMatrix,
+      padding: styles.padding,
+      margin: styles.margin,
+      width: styles.width,
+      height: styles.height,
+      transform: styles.transformMatrix,
       transformAlignment: Alignment.center,
       decoration: BoxDecoration(
-        boxShadow: boxShadow == null ? null : [boxShadow],
-        color: rule.backgroundColor,
-        image: imageOverride ?? rule.backgroundImage,
-        gradient: rule.backgroundGradient,
-        border: rule.border,
-        borderRadius: rule.borderRadius,
+        boxShadow: styles.boxShadow == null ? null : [styles.boxShadow!],
+        color: styles.backgroundColor,
+        image: imageOverride ?? styles.backgroundImage,
+        gradient: styles.backgroundGradient,
+        border: styles.border,
+        borderRadius: styles.borderRadius,
       ),
-      alignment: rule.alignment,
-      constraints: rule.constraints,
+      alignment: styles.alignment,
+      constraints: styles.constraints,
       child: content,
     );
   }
