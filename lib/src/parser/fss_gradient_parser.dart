@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:fss/src/parser/fss_angle.dart';
 import 'package:fss/src/parser/fss_color.dart';
-import 'package:fss/src/parser/fss_parser.dart';
+import 'package:fss/src/parser/fss_declaration_parser.dart';
 import 'package:fss/src/parser/fss_property_value.dart';
 import 'package:fss/src/parser/fss_rule_block.dart';
 import 'package:fss/src/parser/fss_size.dart';

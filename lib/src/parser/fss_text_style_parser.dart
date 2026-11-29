@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fss/src/parser/fss_base.dart';
-import 'package:fss/src/parser/fss_parser.dart';
+import 'package:fss/src/parser/fss_declaration_parser.dart';
 import 'package:fss/src/parser/fss_property.dart';
 import 'package:fss/src/parser/fss_property_value.dart';
 import 'package:fss/src/parser/fss_rule_block.dart';

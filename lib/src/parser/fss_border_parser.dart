@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fss/src/border/fss_dashed_border.dart';
-import 'package:fss/src/parser/fss_parser.dart';
+import 'package:fss/src/parser/fss_declaration_parser.dart';
 import 'package:fss/src/parser/fss_property.dart';
 import 'package:fss/src/parser/fss_rule_block.dart';
 
