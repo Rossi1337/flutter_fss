@@ -55,8 +55,8 @@ The code lives under `lib/src/` in four logical layers. A typical "flow" is:
 
 | Layer | Key files | Responsibility |
 |-------|-----------|----------------|
-| **Parser** | `parser/fss_parser.dart` (≈1325 LOC) | Character-based tokenizer. Reads the stylesheet text, strips comments, finds `{ }` blocks, splits `@media` groups, `selector { decls }` rules, `prop: value;` declarations, then dispatches each declaration to a property parser. Produces a flat `List<FssRule>`. Also hosts the free functions that parse property *values* (`parseSizeDef`, `parseColorDef`, `parseFont`, `parseBorderRadius`, `parseBoxValues`, `splitShortHand`, gradient parsing, etc.). |
-| **Model** | `parser/fss_rule.dart`, `fss_selector.dart`, `fss_rule_block.dart` (≈1231 LOC), `fss_property.dart`, `fss_property_value.dart`, `fss_size.dart`, `fss_color.dart`, `fss_angle.dart`, `fss_media_rule.dart`, `fss_media_selector.dart`, `fss_type.dart`, `fss_rule_match.dart` | Data model: `FssRule` = (selector, properties). `FssSelector` = type/id/classes/attribute-conditions + `getSpecificity`. `FssProperty` is an enum of the ~93 supported properties with name + initial value + `inherited` flag. `FssRuleBlock` = a resolved set of properties **plus** all the logic to turn those properties into Flutter objects (computed getters). |
+| **Parser** | `parser/fss_parser.dart` (≈429 LOC), `parser/fss_declaration_parser.dart`, `parser/fss_text_value_parser.dart`, `parser/fss_background_value_parser.dart`, `parser/fss_border_value_parser.dart`, `parser/fss_content_parser.dart` | Character-based tokenizer. Reads the stylesheet text, strips comments, finds `{ }` blocks, splits `@media` groups, `selector { decls }` rules, `prop: value;` declarations, then dispatches each declaration to a property parser. Produces a flat `List<FssRule>`. The declaration dispatch and shorthand splitters (`parseFssRule`, typed `ShorthandParser` registry, `parseFont`, `parseBorderRadius`, `parseBoxValues`, `splitShortHand`, `splitValues`) live in `fss_declaration_parser.dart`; free functions that parse property *values* (`parseSizeDef`, `parseColorDef`, text/background/border/content values) live in the per-domain value-parser modules. |
+| **Model** | `parser/fss_rule.dart`, `fss_selector.dart`, `fss_rule_block.dart`, `fss_computed_style.dart`, `fss_property.dart`, `fss_property_value.dart`, `fss_size.dart`, `fss_color.dart`, `fss_angle.dart`, `fss_media_rule.dart`, `fss_media_selector.dart`, `fss_type.dart`, `fss_rule_match.dart` | Data model: `FssRule` = (selector, properties). `FssSelector` = type/id/classes/attribute-conditions + `getSpecificity`. `FssProperty` is an enum of the ~93 supported properties with name + initial value + `inherited` flag. `FssRuleBlock` = a resolved set of properties **plus** all the logic to turn those properties into Flutter objects (computed getters). |
 | **Resolution / cascade** | `parser/fss_stylesheet.dart` (`FlutterStyleSheet`) | Stores the rule list + system defaults. `resolveStyles()` is the heart: gathers `@media` sub-rules, computes specificity of every selector against the target (type/id/classes/attributes), sorts by specificity, then **merges** all matched property sets over `systemDefaults` and the **parent** block (inheritance), and injects `--fss-screen-width/height`. |
 | **Widgets** | `widgets/fss_widget.dart` (abstract `FssWidget`), `fss_block.dart` (`FssBlock` → `Container`+`BoxDecoration`), `fss_span.dart` (`FssSpan` → `Text`+`TextStyle`), `fss_list.dart` (`FssList`/`FssListItem`), `fss_parent.dart` (`FssParent` → carries inherited `FssRuleBlock` down the tree), `fss_theme.dart` (`FssTheme` → `InheritedWidget`), `fss_html.dart` (tag marker classes), `fss_widget_builder.dart`, `src/fss.dart` (the public `Fss` factory). | `FssWidget.build()` calls `resolveApplicableStyles(context…)` (a context extension) and wraps its output in an `FssParent` so children can inherit. Concrete widgets map the resolved `FssRuleBlock` onto Flutter widgets. |
 | **Material bridge** | `material/material_bridge.dart`, `material/material_theme_builder.dart`, `default/fss_html_css.dart` | `getSystemDefaults(context)` / `getSystemDefaultRules(context)` translate the surrounding Material `Theme` into FSS default values and `--mat-*` variables, so `FssTheme.withAppDefaults` produces sensible defaults. `fss_html_css.dart` ships a small built-in default stylesheet. |
@@ -89,7 +89,11 @@ The design is clean at the top (clear layering, a single resolution entry point,
 a small set of widgets). The main smells are **two oversized god-files** and a
 **conflation of "data" with "computation"**. Ordered roughly by impact:
 
-### 3.1 Split `fss_rule_block.dart` (≈1231 LOC) into model vs. computed-style
+### 3.1 Split `fss_rule_block.dart` (≈1231 LOC) into model vs. computed-style ~~(done)~~
+
+> **Status (done):** `FssRuleBlock` is now the property store + var
+> resolution; all "properties → Flutter object" logic lives in
+> `FssComputedStyle` and the per-domain `fss_*_parser.dart` classes.
 Right now `FssRuleBlock` is simultaneously:
 - a **data holder** (the `Map<String, FssPropertyValue> _properties`,
   `update`, `merge`, `get/getSize/getColor`),
@@ -109,7 +113,15 @@ Recommendation:
 - This makes the painting logic unit-testable without a widget and removes the
   memoization `reset()` coupling.
 
-### 3.2 Split `fss_parser.dart` (≈1325 LOC) — one module per property
+### 3.2 Split `fss_parser.dart` (≈1325 LOC) — one module per property ~~(done)~~
+
+> **Status (done):** `fss_parser.dart` is now the scanner only
+> (`parseStylesheet`, `_FssParser`, comment stripping, top-level
+> splitting). Declaration dispatch + shorthands live in
+> `fss_declaration_parser.dart` with a typed `ShorthandParser` registry;
+> pure value parsers were moved into per-domain modules, and gradient
+> parsing was relocated into the parser layer.
+
 The file mixes the **tokenizer/scanner** (top of file, well-factored private
 `_FssParser` class) with a **kitchen-sink of value parsers** (font shorthand,
 border shorthand, background-size, gradients, quotes, list-style, angle, …)
@@ -125,7 +137,13 @@ Recommendation:
   to the other value parsers — right now gradient parsing is split across two
   files, which is confusing.
 
-### 3.3 Break the `FssProperty` ⇄ `FssRuleBlock` circular import
+### 3.3 Break the `FssProperty` ⇄ `FssRuleBlock` circular import ~~(done)~~
+
+> **Status (done):** as a consequence of 3.1/3.2 the import graph is
+> acyclic: `fss_parser → fss_declaration_parser → fss_rule_block →`
+> value parsers. Neither `fss_rule_block` nor `fss_property` imports back
+> into the parser/declaration layer.
+
 `fss_property.dart` imports `fss_rule_block.dart` and `fss_rule_block.dart`
 imports `fss_property.dart`. It compiles in Dart, but it signals a layering
 smell (an enum of "what properties exist" should not need the resolver type).
@@ -308,10 +326,17 @@ related, and (c) a handful of everyday value types and properties.
 
 ## 5. Suggested prioritized roadmap
 
-1. **Refactor `FssRuleBlock`** → extract `FssComputedStyle` (3.1). Highest
-   leverage: testability + clarity, low user-facing risk.
-2. **Split `fss_parser.dart`** into per-property parser modules + registry
-   (3.2); relocate gradient parsing into the parser layer.
+1. ~~**Refactor `FssRuleBlock`**~~ → **DONE**: extracted `FssComputedStyle`
+   plus per-domain parsers (`fss_border_parser`, `fss_gradient_parser`,
+   `fss_shadow_parser`, `fss_transform_parser`, `fss_text_style_parser`,
+   `fss_background_image_parser`).
+2. ~~**Split `fss_parser.dart`**~~ → **DONE**: scanner (`fss_parser.dart`,
+   429 LOC), declaration layer + `ShorthandParser` shorthand registry
+   (`fss_declaration_parser.dart`) and per-domain value parsers
+   (`fss_text_value_parser`, `fss_background_value_parser`,
+   `fss_border_value_parser`, `fss_content_parser`, plus size/color/gradient
+   additions) in dedicated modules. Gradient parsing now lives next to the
+   other value parsers in the parser layer.
 3. **Add the cheap, high-value missing properties**: `opacity`, `calc()`/
    `min/max/clamp` on `FssSize`, `cursor`. `opacity` especially.
 4. **Extend selectors** with pseudo-classes that map to Flutter state
