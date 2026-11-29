@@ -932,7 +932,7 @@ class _BergblickAppState extends State<BergblickApp> {
             fssType: 'trail',
             attr: {'level': trail.level},
             builder: (context, styles) {
-              final accent = styles.getBorderSide('left');
+              final accent = styles.ruleBlock.getBorderSide('left');
               return Stack(
                 children: [
                   // Data-driven elevation profile behind the content. The

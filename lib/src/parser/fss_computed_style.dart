@@ -1,14 +1,14 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
-import 'package:fss/src/border/fss_dashed_border.dart';
-import 'package:fss/src/parser/fss_rule_block.dart';
-import 'package:fss/src/parser/fss_angle.dart';
 import 'package:fss/src/parser/fss_base.dart';
+import 'package:fss/src/parser/fss_border_parser.dart';
+import 'package:fss/src/parser/fss_gradient_parser.dart';
 import 'package:fss/src/parser/fss_parser.dart';
 import 'package:fss/src/parser/fss_property.dart';
 import 'package:fss/src/parser/fss_property_value.dart';
+import 'package:fss/src/parser/fss_rule_block.dart';
+import 'package:fss/src/parser/fss_shadow_parser.dart';
 import 'package:fss/src/parser/fss_size.dart';
+import 'package:fss/src/parser/fss_transform_parser.dart';
 
 /// Converts [FssRuleBlock] properties into Flutter styling objects.
 ///
@@ -122,15 +122,8 @@ class FssComputedStyle {
     if (imageDef == null) {
       return null;
     }
-    final propValue = imageDef.value;
-    if (propValue.startsWith('linear-gradient(')) {
-      return _parseLinearGradient(propValue, imageDef);
-    } else if (propValue.startsWith('radial-gradient(')) {
-      return _parseRadialGradient(propValue, imageDef);
-    } else if (propValue.startsWith('sweep-gradient(')) {
-      return _parseSweepGradient(propValue, imageDef);
-    }
-    return null;
+    return FssGradientParser(ruleBlock)
+        .parseGradient(imageDef.value, imageDef);
   }
 
   // -- Border ---------------------------------------------------------------
@@ -140,48 +133,7 @@ class FssComputedStyle {
   }
 
   BoxBorder? _parseBorder() {
-    final topSide = ruleBlock.getBorderSide('top');
-    final bottomSide = ruleBlock.getBorderSide('bottom');
-    final leftSide = ruleBlock.getBorderSide('left');
-    final rightSide = ruleBlock.getBorderSide('right');
-
-    if (BorderStyle.none == topSide.style &&
-        BorderStyle.none == bottomSide.style &&
-        BorderStyle.none == leftSide.style &&
-        BorderStyle.none == rightSide.style) {
-      return null;
-    }
-
-    final topStyle = ruleBlock.getString('border-top-style');
-    final bottomStyle = ruleBlock.getString('border-bottom-style');
-    final leftStyle = ruleBlock.getString('border-left-style');
-    final rightStyle = ruleBlock.getString('border-right-style');
-
-    final simple = {'solid', 'none', 'hidden', 'inset', 'outset', null};
-    final onlySolid = simple.contains(topStyle) &&
-        simple.contains(bottomStyle) &&
-        simple.contains(leftStyle) &&
-        simple.contains(rightStyle);
-
-    if (onlySolid) {
-      return Border(
-        top: topSide,
-        bottom: bottomSide,
-        left: leftSide,
-        right: rightSide,
-      );
-    }
-
-    return DashPathBorder(
-      top: topSide,
-      dashTopArray: _parseBorderPattern(topSide, topStyle),
-      bottom: bottomSide,
-      dashBottomArray: _parseBorderPattern(bottomSide, bottomStyle),
-      left: leftSide,
-      dashLeftArray: _parseBorderPattern(leftSide, leftStyle),
-      right: rightSide,
-      dashRightArray: _parseBorderPattern(rightSide, rightStyle),
-    );
+    return FssBorderParser(ruleBlock).parseBorder();
   }
 
   BorderRadiusGeometry? get borderRadius {
@@ -190,30 +142,7 @@ class FssComputedStyle {
   }
 
   BorderRadiusGeometry? _parseBorderRadius() {
-    final tl = ruleBlock.getString(FssProperty.border_top_left_radius.name);
-    final tr = ruleBlock.getString(FssProperty.border_top_right_radius.name);
-    final br = ruleBlock.getString(FssProperty.border_bottom_right_radius.name);
-    final bl = ruleBlock.getString(FssProperty.border_bottom_left_radius.name);
-    if (tl == null && tr == null && br == null && bl == null) {
-      return null;
-    }
-
-    Radius radiusFor(String? value) {
-      if (value == null) {
-        return Radius.zero;
-      }
-      final parts = value.trim().split(RegExp(r'\s+'));
-      final h = ruleBlock.convert(parts[0]);
-      final v = parts.length > 1 ? ruleBlock.convert(parts[1]) : h;
-      return Radius.elliptical(h, v);
-    }
-
-    return BorderRadius.only(
-      topLeft: radiusFor(tl),
-      topRight: radiusFor(tr),
-      bottomLeft: radiusFor(bl),
-      bottomRight: radiusFor(br),
-    );
+    return FssBorderParser(ruleBlock).parseBorderRadius();
   }
 
   // -- Text -----------------------------------------------------------------
@@ -269,7 +198,9 @@ class FssComputedStyle {
 
     propValue = ruleBlock.get(FssProperty.text_shadow.name);
     final shadows =
-        (propValue == null) ? null : [_parseShadow(propValue, _getBaseline())];
+        (propValue == null)
+            ? null
+            : [FssShadowParser(ruleBlock, _getBaseline()).parseShadow(propValue)];
 
     Paint? outline;
     final strokeWidth = ruleBlock.getSize(FssProperty.text_stroke_width.name);
@@ -328,7 +259,7 @@ class FssComputedStyle {
     final value = ruleBlock.get(FssProperty.box_shadow.name);
     return value == null
         ? null
-        : _parseBoxShadowInternal(value, _getBaseline());
+        : FssShadowParser(ruleBlock, _getBaseline()).parseBoxShadow(value);
   }
 
   // -- Constraints ----------------------------------------------------------
@@ -397,433 +328,9 @@ class FssComputedStyle {
   }
 
   Matrix4? _parseTransformMatrix() {
-    final transDef = ruleBlock.getString(FssProperty.transform.name);
-    if (transDef == null || transDef == 'none') {
-      return null;
-    }
-    final Matrix4 result = Matrix4.identity();
-    for (final trans in splitValues(ruleBlock, transDef)) {
-      final functionSpec =
-          trans.substring(trans.indexOf('(') + 1, trans.indexOf(')')).trim();
-      if (trans.startsWith('rotate(') || trans.startsWith('rotatez(')) {
-        result.multiply(
-          Matrix4.rotationZ(FssAngle.parse(functionSpec).getRadians()),
-        );
-      }
-      if (trans.startsWith('rotatex(')) {
-        result.multiply(
-          Matrix4.rotationX(FssAngle.parse(functionSpec).getRadians()),
-        );
-      }
-      if (trans.startsWith('rotatey(')) {
-        result.multiply(
-          Matrix4.rotationY(FssAngle.parse(functionSpec).getRadians()),
-        );
-      }
-      if (trans.startsWith('scale(')) {
-        final params = splitFunctionParams(ruleBlock, functionSpec);
-        result.multiply(
-          Matrix4.diagonal3Values(
-            FssSize.parse(params[0]).getPixelSize(_getBaseline()),
-            params.length > 1
-                ? FssSize.parse(params[1]).getPixelSize(_getBaseline())
-                : 1.0,
-            params.length > 2
-                ? FssSize.parse(params[2]).getPixelSize(_getBaseline())
-                : 1.0,
-          ),
-        );
-      }
-
-      if (trans.startsWith('scalex(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(_getBaseline());
-        result.multiply(Matrix4.diagonal3Values(value, 1.0, 1.0));
-      }
-      if (trans.startsWith('scaley(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(_getBaseline());
-        result.multiply(Matrix4.diagonal3Values(1.0, value, 1.0));
-      }
-      if (trans.startsWith('scalez(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(_getBaseline());
-        result.multiply(Matrix4.diagonal3Values(1.0, 1.0, value));
-      }
-      if (trans.startsWith('skew(')) {
-        final params = splitFunctionParams(ruleBlock, functionSpec);
-        result.multiply(
-          Matrix4.skew(
-            FssAngle.parse(params[0]).getRadians(),
-            params.length > 1 ? FssAngle.parse(params[1]).getRadians() : 0,
-          ),
-        );
-      }
-      if (trans.startsWith('skewx(')) {
-        final value = FssAngle.parse(functionSpec).getRadians();
-        result.multiply(Matrix4.skewX(value));
-      }
-      if (trans.startsWith('skewy(')) {
-        final value = FssAngle.parse(functionSpec).getRadians();
-        result.multiply(Matrix4.skewY(value));
-      }
-      if (trans.startsWith('translate(')) {
-        final params = splitFunctionParams(ruleBlock, functionSpec);
-        result.multiply(
-          Matrix4.translationValues(
-            FssSize.parse(params[0]).getPixelSize(_getBaseline()),
-            params.length > 1
-                ? FssSize.parse(params[1]).getPixelSize(_getBaseline())
-                : 0,
-            params.length > 2
-                ? FssSize.parse(params[2]).getPixelSize(_getBaseline())
-                : 0,
-          ),
-        );
-      }
-      if (trans.startsWith('translatex(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(_getBaseline());
-        result.multiply(Matrix4.translationValues(value, 0, 0));
-      }
-      if (trans.startsWith('translatey(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(_getBaseline());
-        result.multiply(Matrix4.translationValues(0, value, 0));
-      }
-      if (trans.startsWith('translatez(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(_getBaseline());
-        result.multiply(Matrix4.translationValues(0, 0, value));
-      }
-    }
-
-    return result == Matrix4.identity() ? null : result;
+    return FssTransformParser(ruleBlock, _getBaseline()).parseMatrix();
   }
 
-  // -- Gradient Parsing (moved from FssRuleBlock) -------------------------
-  LinearGradient _parseLinearGradient(
-    String propValue,
-    FssPropertyValue imageDef,
-  ) {
-    final spec = propValue.substring(
-      propValue.indexOf('(') + 1,
-      propValue.lastIndexOf(')'),
-    );
-    final parts = splitFunctionParams(ruleBlock, spec);
-
-    final List<Color> colors = [];
-    final List<double> stops = [];
-    var begin = Alignment.bottomCenter;
-    var end = Alignment.topCenter;
-    bool firstPart = true;
-    for (final part in parts) {
-      if (firstPart) {
-        firstPart = false;
-        if (part.startsWith('to ')) {
-          final degree = _parseGradientTo(part);
-          begin = convertDegreeToAlignment(degree);
-          end = convertDegreeToAlignment(degree + 180);
-        } else {
-          final degree = FssAngle.parse(part).getDegree();
-          begin = convertDegreeToAlignment(degree);
-          end = convertDegreeToAlignment(degree + 180);
-        }
-        continue;
-      }
-
-      final colStop = splitValues(ruleBlock, part);
-      colors.add(
-        parseColorDef(
-          FssPropertyValue('color', colStop[0], imageDef.lineNo),
-        ),
-      );
-      if (colStop.length == 1) {
-        stops.add(-1);
-      }
-      if (colStop.length > 1) {
-        stops.add(
-          parsePercent(
-            FssPropertyValue('stop', colStop[1], imageDef.lineNo),
-          ),
-        );
-      }
-      if (colStop.length > 2) {
-        colors.add(
-          parseColorDef(
-            FssPropertyValue('color', colStop[0], imageDef.lineNo),
-          ),
-        );
-        stops.add(
-          parsePercent(
-            FssPropertyValue('stop', colStop[2], imageDef.lineNo),
-          ),
-        );
-      }
-    }
-    final filledStops = _fillGradientStops(stops);
-
-    return LinearGradient(
-      colors: colors,
-      stops: filledStops,
-      begin: begin,
-      end: end,
-    );
-  }
-
-  RadialGradient _parseRadialGradient(
-    String propValue,
-    FssPropertyValue imageDef,
-  ) {
-    final spec = propValue.substring(
-      propValue.indexOf('(') + 1,
-      propValue.lastIndexOf(')'),
-    );
-    final parts = splitFunctionParams(ruleBlock, spec);
-
-    final List<Color> colors = [];
-    final List<double> stops = [];
-    for (final part in parts) {
-      final colStop = splitValues(ruleBlock, part);
-      colors.add(
-        parseColorDef(
-          FssPropertyValue('color', colStop[0], imageDef.lineNo),
-        ),
-      );
-      if (colStop.length == 1) {
-        stops.add(-1);
-      }
-      if (colStop.length > 1) {
-        stops.add(
-          parsePercent(
-            FssPropertyValue('stop', colStop[1], imageDef.lineNo),
-          ),
-        );
-      }
-      if (colStop.length > 2) {
-        colors.add(
-          parseColorDef(
-            FssPropertyValue('color', colStop[0], imageDef.lineNo),
-          ),
-        );
-        stops.add(
-          parsePercent(
-            FssPropertyValue('stop', colStop[2], imageDef.lineNo),
-          ),
-        );
-      }
-    }
-    final filledStops = _fillGradientStops(stops);
-
-    const radius = 1.0;
-    return RadialGradient(
-      colors: colors,
-      stops: filledStops,
-      radius: radius,
-    );
-  }
-
-  SweepGradient _parseSweepGradient(
-    String propValue,
-    FssPropertyValue imageDef,
-  ) {
-    final spec = propValue.substring(
-      propValue.indexOf('(') + 1,
-      propValue.lastIndexOf(')'),
-    );
-    final parts = splitFunctionParams(ruleBlock, spec);
-
-    final List<Color> colors = [];
-    final List<double> stops = [];
-    var cssAngle = 0.0;
-    var beginSeen = false;
-    for (final part in parts) {
-      if (!beginSeen) {
-        beginSeen = true;
-        if (part.toLowerCase().startsWith('from ')) {
-          cssAngle = FssAngle.parse(part.substring(5)).getDegree();
-          continue;
-        }
-      }
-
-      final colStop = splitValues(ruleBlock, part);
-      colors.add(
-        parseColorDef(
-          FssPropertyValue('color', colStop[0], imageDef.lineNo),
-        ),
-      );
-      if (colStop.length == 1) {
-        stops.add(-1);
-      }
-      if (colStop.length > 1) {
-        stops.add(
-          parsePercent(
-            FssPropertyValue('stop', colStop[1], imageDef.lineNo),
-          ),
-        );
-      }
-      if (colStop.length > 2) {
-        colors.add(
-          parseColorDef(
-            FssPropertyValue('color', colStop[0], imageDef.lineNo),
-          ),
-        );
-        stops.add(
-          parsePercent(
-            FssPropertyValue('stop', colStop[2], imageDef.lineNo),
-          ),
-        );
-      }
-    }
-    final filledStops = _fillGradientStops(stops);
-
-    final rotation = (cssAngle - 90.0) * math.pi / 180.0;
-    return SweepGradient(
-      colors: colors,
-      stops: filledStops,
-      startAngle: 0.0,
-      endAngle: 2 * math.pi,
-      transform: GradientRotation(rotation),
-    );
-  }
-
-  // -- Helper Methods -------------------------------------------------------
-  BorderSide getBorderSide(String side) {
-    final colProp = ruleBlock.getColor('border-$side-color');
-    var borderColor =
-        colProp ?? ruleBlock.getColor(FssProperty.color.name) ?? Colors.black;
-
-    final widthProp = ruleBlock.get('border-$side-width');
-    final borderWidth = parseBorderSize(widthProp);
-
-    final styleProp = ruleBlock.get('border-$side-style');
-    if (colProp == null && widthProp == null && styleProp == null) {
-      return BorderSide.none;
-    }
-
-    BorderStyle style = BorderStyle.solid;
-    if (styleProp == null ||
-        'none' == styleProp.value ||
-        'hidden' == styleProp.value) {
-      style = BorderStyle.none;
-    }
-
-    if ('inset' == styleProp?.value && (side == 'top' || side == 'left')) {
-      borderColor = darkenColor(borderColor, 30);
-    }
-    if ('outset' == styleProp?.value && (side == 'bottom' || side == 'right')) {
-      borderColor = darkenColor(borderColor, 30);
-    }
-
-    return BorderSide(color: borderColor, width: borderWidth, style: style);
-  }
-
-  double convert(String sizeDef) =>
-      parseSizeDef(FssPropertyValue('', sizeDef)).getPixelSize(_getBaseline());
-
-  // -- Gradient Utilities ---------------------------------------------------
-  double _parseGradientTo(String to) {
-    final parts = splitValues(ruleBlock, to);
-    parts.removeAt(0);
-    parts.sort();
-    final dir = parts.fold('', (prev, next) => '$prev $next').trim();
-    return parseGradientTo(dir);
-  }
-
-  List<double> _fillGradientStops(List<double> stops) {
-    final result = List<double>.of(stops);
-    if (result.length == 1) {
-      if (result.first == -1) {
-        result.first = 0.0;
-      }
-      return result;
-    }
-    if (result.first == -1) {
-      result.first = 0.0;
-    }
-    if (result.last == -1) {
-      result.last = 1.0;
-    }
-    var start = 0;
-    while (start < result.length && result[start] != -1) {
-      start++;
-    }
-    for (; start < result.length; start++) {
-      if (result[start] != -1) {
-        continue;
-      }
-      var end = start + 1;
-      while (end < result.length && result[end] == -1) {
-        end++;
-      }
-      final from = result[start - 1];
-      final to = end < result.length ? result[end] : 1.0;
-      final count = end - start;
-      for (var k = 0; k < count; k++) {
-        result[start + k] = from + (to - from) * (k + 1) / (count + 1);
-      }
-      start = end - 1;
-    }
-    return result;
-  }
-
-  // -- Shadow Utilities -----------------------------------------------------
-  Shadow _parseShadow(FssPropertyValue valueDef, FssBase base) {
-    final values = splitValues(ruleBlock, valueDef.value);
-    final dx = parseSizeDef(valueDef.subValue(values[0])).getPixelSize(base);
-    final dy = values.length > 1
-        ? parseSizeDef(valueDef.subValue(values[1])).getPixelSize(base)
-        : 0.0;
-    final blur = values.length > 2
-        ? parseSizeDef(valueDef.subValue(values[2])).getPixelSize(base)
-        : 0.0;
-    final color = values.length > 3
-        ? parseColorDef(valueDef.subValue(values[3]))
-        : Colors.black;
-    return Shadow(offset: Offset(dx, dy), color: color, blurRadius: blur);
-  }
-
-  BoxShadow _parseBoxShadowInternal(FssPropertyValue valueDef, FssBase base) {
-    final values = splitValues(ruleBlock, valueDef.value);
-    final dx = parseSizeDef(valueDef.subValue(values[0])).getPixelSize(base);
-    final dy = values.length > 1
-        ? parseSizeDef(valueDef.subValue(values[1])).getPixelSize(base)
-        : 0.0;
-    final blur = values.length > 2
-        ? parseSizeDef(valueDef.subValue(values[2])).getPixelSize(base)
-        : 0.0;
-    final spread = values.length > 3
-        ? parseSizeDef(valueDef.subValue(values[3])).getPixelSize(base)
-        : 0.0;
-    final color = values.length > 4
-        ? parseColorDef(valueDef.subValue(values[4]))
-        : Colors.black;
-    return BoxShadow(
-      offset: Offset(dx, dy),
-      blurRadius: blur,
-      spreadRadius: spread,
-      color: color,
-    );
-  }
-
-  // -- Border Pattern -------------------------------------------------------
-  List<double> _dashedBorderPattern() {
-    final dashDef = ruleBlock.get(FssProperty.fss_dashed_pattern.name);
-    if (dashDef != null) {
-      final values = splitValues(ruleBlock, dashDef.value);
-      return values.map(double.parse).toList();
-    }
-    return [8.0, 8.0];
-  }
-
-  CircularIntervalList<double>? _parseBorderPattern(
-    BorderSide side,
-    String? style,
-  ) {
-    if (style == null) {
-      return null;
-    }
-    return switch (style) {
-      'dashed' => CircularIntervalList(_dashedBorderPattern()),
-      'dotted' => CircularIntervalList([side.width, side.width]),
-      'solid' || 'inset' || 'outset' => CircularIntervalList([100000000.0]),
-      _ => null
-    };
-  }
 
   /// Get the CSS group opacity as a value between [0.0] and [1.0].
   ///

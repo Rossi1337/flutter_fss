@@ -120,13 +120,13 @@ class FssListItem extends FssWidget {
       symbolWidget = Image(
         image: img,
         fit: BoxFit.scaleDown,
-        height: styles.convert('1em'),
+        height: applicableRule.convert('1em'),
       );
     } else {
       final symbol = applicableRule.getListStyleSymbol(listPos, listLength);
       // What a shame but the Noto font does not contain these as characters!
       // So we use here a hack with icons
-      final s = styles.convert('0.5em');
+      final s = applicableRule.convert('0.5em');
       final c = styles.ruleBlock.color ?? Colors.black;
       symbolWidget = switch (symbol) {
         'disc' => Icon(Icons.fiber_manual_record, color: c, size: s),
@@ -137,9 +137,9 @@ class FssListItem extends FssWidget {
     }
 
     final symbolInset = applicableRule.getSize('-fss-list-symbol-width') ??
-        styles.convert('3em');
+        applicableRule.convert('3em');
     final symbolPadding = applicableRule.getSize('-fss-list-symbol-gap') ??
-        styles.convert('0.5em');
+        applicableRule.convert('0.5em');
 
     return Row(
       children: [
