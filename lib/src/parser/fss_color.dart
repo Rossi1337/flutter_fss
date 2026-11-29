@@ -1,6 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:fss/src/exception/fss_parse_exception.dart';
+import 'package:fss/src/parser/fss_property_value.dart';
 import 'package:fss/src/parser/fss_size.dart';
+
+/// Parses a color definition. Normally a hex color
+Color parseColorDef(FssPropertyValue valueDef) {
+  try {
+    return FssColor.parseColor(valueDef.value);
+  } on FssParseException {
+    throw FssParseException.forValue(valueDef);
+  }
+}
+
+/// Darken a color by [percent] amount (100 = black)
+Color darkenColor(Color c, [int percent = 10]) {
+  assert(1 <= percent && percent <= 100);
+  final f = 1 - percent / 100;
+  return Color.from(
+    alpha: c.a,
+    red: c.r * f,
+    green: c.g * f,
+    blue: c.b * f,
+  );
+}
+
+/// Lighten a color by [percent] amount (100 = white)
+/*
+Color lightenColor(Color c, [int percent = 10]) {
+  assert(1 <= percent && percent <= 100);
+  final p = percent / 100;
+  return Color.fromARGB(
+    c.alpha,
+    c.red + ((255 - c.red) * p).round(),
+    c.green + ((255 - c.green) * p).round(),
+    c.blue + ((255 - c.blue) * p).round(),
+  );
+}
+*/
 
 /// Defines color constants for lookup
 class FssColor {

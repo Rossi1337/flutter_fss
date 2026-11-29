@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:fss/src/parser/fss_base.dart';
-import 'package:fss/src/parser/fss_parser.dart';
 import 'package:fss/src/parser/fss_property_value.dart';
 import 'package:fss/src/parser/fss_selector.dart';
+import 'package:fss/src/parser/fss_size.dart';
 
 /// A Special selector for a media rules.
 @immutable
