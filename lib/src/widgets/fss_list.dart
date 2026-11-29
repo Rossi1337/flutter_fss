@@ -112,6 +112,8 @@ class FssListItem extends FssWidget {
       return const SizedBox.shrink();
     }
 
+    final styles = applicableRule.getComputedStyle();
+    
     Widget symbolWidget;
     final img = applicableRule.getListStyleImage();
     if (img != null) {
@@ -125,7 +127,7 @@ class FssListItem extends FssWidget {
       // What a shame but the Noto font does not contain these as characters!
       // So we use here a hack with icons
       final s = applicableRule.convert('0.5em');
-      final c = applicableRule.color;
+      final c = styles.ruleBlock.color ?? Colors.black;
       symbolWidget = switch (symbol) {
         'disc' => Icon(Icons.fiber_manual_record, color: c, size: s),
         'circle' => Icon(Icons.fiber_manual_record_outlined, color: c, size: s),

@@ -56,13 +56,14 @@ abstract class FssWidget extends StatelessWidget {
     // [Opacity] matches the CSS semantic (the element and all of its
     // descendants are faded as a group). Nested FSS widgets each wrap their
     // own content, so values compose multiplicatively like in CSS.
-    final opacity = applicableStyles.opacity;
+    final styles = applicableStyles.getComputedStyle();
+    final opacity = styles.opacity;
     if (opacity < 1.0) {
       content = Opacity(opacity: opacity, child: content);
     }
 
     return FssParent(
-      applicableStyles: applicableStyles,
+      applicableStyles: styles,
       child: Builder(builder: (c) => content),
     );
   }
