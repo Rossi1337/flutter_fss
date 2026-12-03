@@ -47,27 +47,27 @@ class FssTransformParser {
         final params = splitFunctionParams(ruleBlock, functionSpec);
         result.multiply(
           Matrix4.diagonal3Values(
-            FssSize.parse(params[0]).getPixelSize(base),
+            FssSize.parse(params[0], base: base).getPixelSize(base),
             params.length > 1
-                ? FssSize.parse(params[1]).getPixelSize(base)
+                ? FssSize.parse(params[1], base: base).getPixelSize(base)
                 : 1.0,
             params.length > 2
-                ? FssSize.parse(params[2]).getPixelSize(base)
+                ? FssSize.parse(params[2], base: base).getPixelSize(base)
                 : 1.0,
           ),
         );
       }
 
       if (trans.startsWith('scalex(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(base);
+        final value = FssSize.parse(functionSpec, base: base).getPixelSize(base);
         result.multiply(Matrix4.diagonal3Values(value, 1.0, 1.0));
       }
       if (trans.startsWith('scaley(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(base);
+        final value = FssSize.parse(functionSpec, base: base).getPixelSize(base);
         result.multiply(Matrix4.diagonal3Values(1.0, value, 1.0));
       }
       if (trans.startsWith('scalez(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(base);
+        final value = FssSize.parse(functionSpec, base: base).getPixelSize(base);
         result.multiply(Matrix4.diagonal3Values(1.0, 1.0, value));
       }
       if (trans.startsWith('skew(')) {
@@ -91,26 +91,26 @@ class FssTransformParser {
         final params = splitFunctionParams(ruleBlock, functionSpec);
         result.multiply(
           Matrix4.translationValues(
-            FssSize.parse(params[0]).getPixelSize(base),
+            FssSize.parse(params[0], base: base).getPixelSize(base),
             params.length > 1
-                ? FssSize.parse(params[1]).getPixelSize(base)
+                ? FssSize.parse(params[1], base: base).getPixelSize(base)
                 : 0,
             params.length > 2
-                ? FssSize.parse(params[2]).getPixelSize(base)
+                ? FssSize.parse(params[2], base: base).getPixelSize(base)
                 : 0,
           ),
         );
       }
       if (trans.startsWith('translatex(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(base);
+        final value = FssSize.parse(functionSpec, base: base).getPixelSize(base);
         result.multiply(Matrix4.translationValues(value, 0, 0));
       }
       if (trans.startsWith('translatey(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(base);
+        final value = FssSize.parse(functionSpec, base: base).getPixelSize(base);
         result.multiply(Matrix4.translationValues(0, value, 0));
       }
       if (trans.startsWith('translatez(')) {
-        final value = FssSize.parse(functionSpec).getPixelSize(base);
+        final value = FssSize.parse(functionSpec, base: base).getPixelSize(base);
         result.multiply(Matrix4.translationValues(0, 0, value));
       }
     }

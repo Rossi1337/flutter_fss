@@ -2,6 +2,11 @@
 
 Complete internal restructuring. Adding support for more CSS attributes and fixing many issues.
 
+* Added support for the CSS value functions `calc()`, `min()`, `max()` and
+  `clamp()` for length values. They can be used everywhere a size is
+  accepted (width/height, margin, padding, border width, font-size,
+  shadows, transforms, media queries), also mixed with `var()` references.
+  `%` operands are not supported yet.
 * Reimplemented the stylesheet parser as a character based tokenizer.
   Any layout is now supported: multi line pretty styles as well as
   minified single line files. Declarations no longer need to be

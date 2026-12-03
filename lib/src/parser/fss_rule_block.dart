@@ -250,9 +250,16 @@ class FssRuleBlock {
       return cache[prop];
     }
     final propValue = get(prop);
-    final size = propValue == null
-        ? null
-        : parseSizeDef(propValue).getPixelSize(_getBaseline());
+    double? size;
+    if (propValue != null) {
+      // Inline var() references (e.g. `calc(var(--w) + 10px)`) need
+      // string-level resolution before the value can be evaluated.
+      final value = propValue.value.contains('var(')
+          ? (resolveValue(propValue.value) ?? propValue.value)
+          : propValue.value;
+      final baseline = _getBaseline();
+      size = FssSize.parse(value, base: baseline).getPixelSize(baseline);
+    }
     _sizeCache ??= {prop: size};
     return size;
   }
