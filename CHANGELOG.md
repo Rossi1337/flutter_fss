@@ -2,6 +2,12 @@
 
 Complete internal restructuring. Adding support for more CSS attributes and fixing many issues.
 
+* The generated CSS coverage matrix (`docs/CSS_COVERAGE.md`) now reports a
+  **design-scope** metric in addition to overall coverage: because FSS is a
+  styling engine (not a layout engine), the matrix also measures coverage over
+  the styling-relevant properties, excluding out-of-scope feature areas
+  (flex/grid, positioning, animation, scroll, masking, SVG, …). The missing
+  list is now the styling roadmap (in-scope only).
 * Renamed two non-standard property names to their standard CSS names:
   `accent_color` is now `accent-color` and `quote` is now `quotes`.
 * Added support for the CSS value functions `calc()`, `min()`, `max()` and

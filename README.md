@@ -383,7 +383,12 @@ FSS tries to support as many CSS properties as possible, but due to the
 differences between HTML and Flutter not everything can be implemented
 one-to-one. The complete and up-to-date overview of supported properties —
 including per-property notes, browser support, and the prioritized list of
-missing properties (roadmap) — is maintained as a generated document:
+missing properties (roadmap) — is maintained as a generated document.
+
+Because FSS is intentionally a *styling* engine (not a layout engine), the
+matrix reports coverage both over **all** standard CSS properties and over the
+**design scope** — the styling properties FSS is meant to cover (flex/grid,
+positioning, animation and friends are excluded by design).
 
 **[CSS Coverage Matrix](docs/CSS_COVERAGE.md)**
 
