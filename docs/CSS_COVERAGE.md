@@ -11,12 +11,41 @@ This matrix compares the CSS properties tracked by MDN Browser Compatibility Dat
 | Metric | Value |
 |---|---|
 | Standard CSS properties (excl. vendor-prefixed, non-deprecated) | 607 |
-| **FSS supported** | **86 (14% of standard)** |
-| Missing (candidate roadmap) | 521 |
+| **FSS supported** | **86 (14% of all standard)** |
+| Standard properties in FSS design scope (styling) | 333 |
+| **Supported within design scope** | **86 (26% of design scope)** |
+| Missing within design scope (styling roadmap) | 247 |
+| Out-of-scope standard (excluded by design) | 274 |
 | Vendor-prefixed (out of scope) | 51 |
 | Deprecated (excluded) | 19 |
 
 _Browser support_ = how many of the five major browsers (Chrome, Firefox, Safari, Edge, Opera) implement the property — used to prioritize the missing list.
+
+---
+
+## Design scope: styling, not layout
+
+FSS is intentionally a **styling** engine: it styles boxes (color, background, border, text, shadow, transform, opacity, sizing, margin/padding, overflow) but does **not** implement CSS layout flow or motion. Doing so would require a layout engine, which is explicitly out of scope (see `docs/ARCHITECTURE_ANALYSIS.md`).
+
+So the fairer headline is coverage over the properties a styling engine is expected to handle:
+
+**Styling-relevant coverage: 86 of 333 = 26%** (vs. 14% of all standard).
+
+The feature areas below are excluded from that denominator by design:
+
+| Feature area | Properties | Examples |
+|---|---|---|
+| Flexbox & grid | 35 | align-content, align-items, align-self, column-gap, flex-basis, flex-direction, … |
+| Multi-column | 39 | break-after, break-before, break-inside, column-count, column-fill, column-height, … |
+| Table layout | 5 | border-collapse, border-spacing, caption-side, empty-cells, table-layout |
+| Positioning | 21 | bottom, clear, float, inset-block-end, inset-block-start, inset-block, … |
+| Animation, transitions & 3D | 25 | animation-composition, animation-delay, animation-direction, animation-duration, animation-fill-mode, animation-iteration-count, … |
+| Scrolling | 42 | overscroll-behavior-block, overscroll-behavior-inline, overscroll-behavior-x, overscroll-behavior-y, overscroll-behavior, overscroll-container-type, … |
+| Masking & clipping | 22 | clip-path, clip-rule, mask-border-outset, mask-border-repeat, mask-border-slice, mask-border-source, … |
+| Motion path, anchor & scroll-driven | 32 | anchor-name, anchor-scope, container-name, container-type, container, interest-delay-end, … |
+| Print & page | 4 | orphans, page, print-color-adjust, widows |
+| Advanced text layout (CJK/bidi/math) | 13 | baseline-shift, baseline-source, hanging-punctuation, math-depth, math-shift, math-style, … |
+| SVG | 36 | color-interpolation-filters, color-interpolation, cx, cy, d, dominant-baseline, … |
 
 ---
 
@@ -125,65 +154,26 @@ FSS supports these, but MDN BC data has no entry under the exact name (either FS
 
 ---
 
-## Missing properties (prioritized by browser support)
+## Missing within design scope (styling roadmap, prioritized by browser support)
 
-Sorted by browser support (most widely used first), then alphabetically. This is the candidate list for future FSS support; layout-only properties (flex/grid/float/positioning) are deliberately out of scope by design.
+Styling properties FSS does not support yet, sorted by browser support (most widely used first), then alphabetically — the candidate list for future FSS support. Out-of-scope layout/motion properties are not listed here (see the feature areas above).
 
 | Property | Browser support | FSS notes |
 |---|---|---|
-| [`align-self`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/align-self) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-delay`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-delay) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-direction`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-direction) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-duration`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-duration) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-fill-mode`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-fill-mode) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-iteration-count`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-iteration-count) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-name) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-play-state`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-play-state) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`animation-timing-function`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-timing-function) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`background`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`background-attachment`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-attachment) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`background-clip`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-clip) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`background-origin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-origin) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`border-collapse`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-collapse) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`border-image`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-image) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`border-spacing`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-spacing) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`bottom`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/bottom) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`box-sizing`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/box-sizing) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`break-after`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/break-after) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`break-before`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/break-before) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`break-inside`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/break-inside) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`caption-side`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/caption-side) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`clear`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/clear) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`column-gap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-gap) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`column-rule`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`column-rule-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-color) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`column-rule-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-style) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`column-rule-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-width) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`column-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-width) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`columns`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/columns) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`counter-increment`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/counter-increment) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`counter-reset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/counter-reset) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`cursor`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/cursor) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`empty-cells`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/empty-cells) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`flex`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`flex-basis`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-basis) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`flex-direction`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-direction) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`flex-flow`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-flow) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`flex-grow`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-grow) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`flex-shrink`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-shrink) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`float`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/float) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`font-variant`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-variant) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`justify-content`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/justify-content) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`justify-items`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/justify-items) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`left`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/left) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`list-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/list-style) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`list-style-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/list-style-position) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`mask-image`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-image) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`object-fit`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/object-fit) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`object-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/object-position) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`order`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/order) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`orphans`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/orphans) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`outline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`outline-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline-color) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`outline-offset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline-offset) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
@@ -193,25 +183,10 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`overflow-x`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-x) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`overflow-y`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-y) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`pointer-events`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/pointer-events) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`right`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/right) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`table-layout`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/table-layout) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`text-indent`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-indent) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`top`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/top) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`transform-origin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transform-origin) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`transition`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`transition-delay`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-delay) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`transition-duration`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-duration) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`transition-property`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-property) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`transition-timing-function`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-timing-function) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`unicode-bidi`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/unicode-bidi) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`widows`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/widows) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`z-index`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/z-index) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`align-content`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/align-content) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`align-items`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/align-items) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`appearance`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/appearance) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`backdrop-filter`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/backdrop-filter) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`backface-visibility`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/backface-visibility) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`background-position-x`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-position-x) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`background-position-y`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-position-y) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`border-image-outset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-image-outset) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
@@ -220,105 +195,36 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`border-image-source`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-image-source) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`border-image-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-image-width) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`box-decoration-break`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/box-decoration-break) | ✓ ✓ ✓ ✗ ✓ (4/5) | — |
-| [`clip-path`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/clip-path) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`column-count`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-count) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`column-fill`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-fill) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`column-span`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-span) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`custom-property`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/--*) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`fill`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/fill) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`fill-opacity`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/fill-opacity) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`fill-rule`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/fill-rule) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`filter`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/filter) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`flex-wrap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-wrap) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`flood-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flood-color) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`flood-opacity`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flood-opacity) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`font-feature-settings`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-feature-settings) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`font-optical-sizing`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-optical-sizing) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`font-stretch`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-stretch) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`font-variation-settings`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-variation-settings) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`forced-color-adjust`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/forced-color-adjust) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`gap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/gap) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-area`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-area) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-auto-columns`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-auto-columns) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-auto-flow`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-auto-flow) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-auto-rows`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-auto-rows) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-column`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-column) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-column-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-column-end) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-column-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-column-start) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-row`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-row) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-row-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-row-end) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-row-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-row-start) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-template`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-template) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-template-areas`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-template-areas) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-template-columns`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-template-columns) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`grid-template-rows`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/grid-template-rows) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`hyphens`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/hyphens) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`image-orientation`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/image-orientation) | ✓ ✓ ✓ ✗ ✓ (4/5) | — |
-| [`justify-self`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/justify-self) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`lighting-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/lighting-color) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`line-break`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/line-break) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`marker`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/marker) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`marker-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/marker-end) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`marker-mid`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/marker-mid) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`marker-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/marker-start) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`mask`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`mask-composite`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-composite) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`mask-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-position) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`mask-repeat`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-repeat) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`mask-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-size) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`offset-path`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/offset-path) | ✓ ✓ ✓ ✗ ✓ (4/5) | — |
-| [`overscroll-behavior`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overscroll-behavior) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`overscroll-behavior-x`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overscroll-behavior-x) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`overscroll-behavior-y`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overscroll-behavior-y) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`perspective`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/perspective) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`perspective-origin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/perspective-origin) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`resize`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/resize) | ✓ ✓ ✓ ✗ ✓ (4/5) | — |
-| [`row-gap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-gap) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`ruby-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/ruby-position) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`scroll-snap-type`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-snap-type) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stop-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stop-color) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stop-opacity`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stop-opacity) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`stroke`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stroke-dasharray`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-dasharray) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stroke-dashoffset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-dashoffset) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stroke-linecap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-linecap) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stroke-linejoin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-linejoin) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stroke-miterlimit`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-miterlimit) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stroke-opacity`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-opacity) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`stroke-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-width) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`tab-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/tab-size) | ✓ ✓ ✓ ✗ ✓ (4/5) | — |
 | [`text-align-last`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-align-last) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`text-anchor`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-anchor) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`text-combine-upright`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-combine-upright) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`text-decoration-skip-ink`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-decoration-skip-ink) | ✓ ✓ ✓ ✗ ✓ (4/5) | — |
 | [`text-decoration-skip-spaces`](https://developer.mozilla.org/en-US/docs/Web/CSS/text-decoration-skip-spaces) | ✓ ✓ ✓ ✓ ✗ (4/5) |  (experimental) |
 | [`text-justify`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-justify) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`text-rendering`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-rendering) | ✓ ✓ ✓ ✗ ✓ (4/5) | — |
 | [`text-size-adjust`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-size-adjust) | ✓ ✓ ✓ ✓ ✗ (4/5) |  (experimental) |
 | [`text-underline-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-underline-position) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`touch-action`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/touch-action) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`transform-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transform-style) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`user-select`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/user-select) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`word-break`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/word-break) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`writing-mode`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/writing-mode) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`zoom`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/zoom) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`alignment-baseline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/alignment-baseline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`all`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/all) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`anchor-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/anchor-name) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`anchor-scope`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/anchor-scope) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`animation-composition`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-composition) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`animation-range`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-range) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`animation-range-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-range-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`animation-range-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-range-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`animation-timeline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-timeline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`animation-trigger`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-trigger) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`aspect-ratio`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/aspect-ratio) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`background-blend-mode`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-blend-mode) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`background-repeat-x`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-repeat-x) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`background-repeat-y`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-repeat-y) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`baseline-shift`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/baseline-shift) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`baseline-source`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/baseline-source) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`block-ellipsis`](https://developer.mozilla.org/en-US/docs/Web/CSS/block-ellipsis) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`block-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/block-size) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`border-block`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-block) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
@@ -360,32 +266,13 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`border-top-radius`](https://developer.mozilla.org/en-US/docs/Web/CSS/border-top-radius) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`caret-animation`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/caret-animation) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`caret-shape`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/caret-shape) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`clip-rule`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/clip-rule) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`color-interpolation`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/color-interpolation) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`color-interpolation-filters`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/color-interpolation-filters) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`color-scheme`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/color-scheme) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`column-height`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-height) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-break`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-break) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset`](https://developer.mozilla.org/en-US/docs/Web/CSS/column-rule-inset) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-cap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-inset-cap) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-cap-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-inset-cap-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-cap-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-inset-cap-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-end`](https://developer.mozilla.org/en-US/docs/Web/CSS/column-rule-inset-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-junction`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-inset-junction) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-junction-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-inset-junction-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-junction-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-inset-junction-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-inset-start`](https://developer.mozilla.org/en-US/docs/Web/CSS/column-rule-inset-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-rule-visibility-items`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-rule-visibility-items) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`column-wrap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-wrap) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`contain`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/contain) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`contain-intrinsic-block-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/contain-intrinsic-block-size) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`contain-intrinsic-height`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/contain-intrinsic-height) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`contain-intrinsic-inline-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/contain-intrinsic-inline-size) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`contain-intrinsic-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/contain-intrinsic-size) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`contain-intrinsic-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/contain-intrinsic-width) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`container`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/container) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`container-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/container-name) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`container-type`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/container-type) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`continue`](https://developer.mozilla.org/en-US/docs/Web/CSS/continue) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`corner`](https://developer.mozilla.org/en-US/docs/Web/CSS/corner) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`corner-block-end`](https://developer.mozilla.org/en-US/docs/Web/CSS/corner-block-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
@@ -422,10 +309,6 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`corner-top-right-shape`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/corner-top-right-shape) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`corner-top-shape`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/corner-top-shape) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`counter-set`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/counter-set) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`cx`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/cx) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`cy`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/cy) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`d`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/d) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`dominant-baseline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/dominant-baseline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`dynamic-range-limit`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/dynamic-range-limit) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`field-sizing`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/field-sizing) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`fit-tolerance`](https://developer.mozilla.org/en-US/docs/Web/CSS/fit-tolerance) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
@@ -449,42 +332,18 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`font-variant-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-variant-position) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`font-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-width) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`frame-sizing`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/frame-sizing) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`hanging-punctuation`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/hanging-punctuation) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`hyphenate-character`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/hyphenate-character) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`hyphenate-limit-chars`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/hyphenate-limit-chars) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`hyphenate-limit-lines`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/hyphenate-limit-lines) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`image-rendering`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/image-rendering) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`initial-letter`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/initial-letter) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`inline-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inline-size) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`inset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inset) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`inset-block`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inset-block) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`inset-block-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inset-block-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`inset-block-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inset-block-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`inset-inline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inset-inline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`inset-inline-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inset-inline-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`inset-inline-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/inset-inline-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`interactivity`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/interactivity) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`interest-delay`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/interest-delay) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`interest-delay-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/interest-delay-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`interest-delay-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/interest-delay-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`interpolate-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/interpolate-size) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`isolation`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/isolation) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`line-clamp`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/line-clamp) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`link-parameters`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/link-parameters) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`margin-trim`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/margin-trim) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-border`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-border) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-border-outset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-border-outset) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-border-repeat`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-border-repeat) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-border-slice`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-border-slice) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-border-source`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-border-source) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-border-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-border-width) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-clip`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-clip) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-mode`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-mode) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-origin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-origin) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`mask-type`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mask-type) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`math-depth`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/math-depth) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`math-shift`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/math-shift) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`math-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/math-style) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`max-block-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/max-block-size) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`max-inline-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/max-inline-size) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`max-lines`](https://developer.mozilla.org/en-US/docs/Web/CSS/max-lines) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
@@ -494,59 +353,21 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`min-size`](https://developer.mozilla.org/en-US/docs/Web/CSS/min-size) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`mix-blend-mode`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/mix-blend-mode) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`object-view-box`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/object-view-box) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`offset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/offset) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`offset-anchor`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/offset-anchor) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`offset-distance`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/offset-distance) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`offset-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/offset-position) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`offset-rotate`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/offset-rotate) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`overflow-anchor`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-anchor) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`overflow-block`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-block) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`overflow-clip-margin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-clip-margin) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`overflow-inline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-inline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`overlay`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overlay) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`overscroll-behavior-block`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overscroll-behavior-block) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`overscroll-behavior-inline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overscroll-behavior-inline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`overscroll-container-type`](https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-container-type) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`padding-block`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-block) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`padding-block-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-block-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`padding-block-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-block-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`padding-inline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-inline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`padding-inline-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-inline-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`padding-inline-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-inline-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`page`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/page) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`paint-order`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/paint-order) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`path-length`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/path-length) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`place-content`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/place-content) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`place-items`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/place-items) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`place-self`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/place-self) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`position-anchor`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position-anchor) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`position-area`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position-area) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`position-try`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position-try) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`position-try-fallbacks`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position-try-fallbacks) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`position-try-order`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position-try-order) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`position-visibility`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position-visibility) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`print-color-adjust`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/print-color-adjust) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`r`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/r) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`reading-flow`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/reading-flow) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`reading-order`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/reading-order) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`rotate`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rotate) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`row-rule`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-break`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-break) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-color) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset`](https://developer.mozilla.org/en-US/docs/Web/CSS/row-rule-inset) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-cap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-inset-cap) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-cap-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-inset-cap-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-cap-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-inset-cap-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-end`](https://developer.mozilla.org/en-US/docs/Web/CSS/row-rule-inset-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-junction`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-inset-junction) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-junction-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-inset-junction-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-junction-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-inset-junction-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-inset-start`](https://developer.mozilla.org/en-US/docs/Web/CSS/row-rule-inset-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-style) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-visibility-items`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-visibility-items) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`row-rule-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-rule-width) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`ruby-align`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/ruby-align) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`ruby-overhang`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/ruby-overhang) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`rule`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rule) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`rule-break`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rule-break) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`rule-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rule-color) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
@@ -559,52 +380,10 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`rule-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rule-style) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`rule-visibility-items`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rule-visibility-items) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`rule-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rule-width) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`rx`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/rx) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`ry`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/ry) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`scale`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scale) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-axis-lock`](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-axis-lock) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`scroll-behavior`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-behavior) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-initial-target`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-initial-target) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`scroll-margin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-block`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-block) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-block-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-block-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-block-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-block-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-bottom`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-bottom) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-inline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-inline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-inline-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-inline-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-inline-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-inline-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-left`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-left) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-right`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-right) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-margin-top`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-margin-top) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-marker-group`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-marker-group) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`scroll-padding`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-block`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-block) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-block-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-block-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-block-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-block-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-bottom`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-bottom) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-inline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-inline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-inline-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-inline-end) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-inline-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-inline-start) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-left`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-left) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-right`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-right) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-padding-top`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-top) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-snap-align`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-snap-align) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-snap-stop`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-snap-stop) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-target-group`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-target-group) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`scroll-timeline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-timeline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-timeline-axis`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-timeline-axis) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scroll-timeline-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-timeline-name) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scrollbar-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scrollbar-color) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scrollbar-gutter`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scrollbar-gutter) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`scrollbar-width`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scrollbar-width) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`shape-image-threshold`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/shape-image-threshold) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`shape-margin`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/shape-margin) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`shape-outside`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/shape-outside) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`shape-rendering`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/shape-rendering) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`size`](https://developer.mozilla.org/en-US/docs/Web/CSS/size) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`speak`](https://developer.mozilla.org/en-US/docs/Web/CSS/speak) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`speak-as`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/speak-as) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`stroke-color`](https://developer.mozilla.org/en-US/docs/Web/CSS/stroke-color) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`text-autospace`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-autospace) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`text-autospace-size`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-autospace-size) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`text-box`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-box) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
@@ -616,42 +395,18 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`text-emphasis-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-emphasis-position) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`text-emphasis-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-emphasis-style) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`text-fit`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-fit) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`text-orientation`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-orientation) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`text-spacing-trim`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-spacing-trim) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`text-underline-offset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-underline-offset) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`text-wrap`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-wrap) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`text-wrap-mode`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-wrap-mode) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`text-wrap-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-wrap-style) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`timeline-scope`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-scope) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`timeline-trigger`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-activation-range`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-activation-range) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-activation-range-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-activation-range-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-activation-range-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-activation-range-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-active-range`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-active-range) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-active-range-end`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-active-range-end) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-active-range-start`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-active-range-start) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-name) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`timeline-trigger-source`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/timeline-trigger-source) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`transform-box`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transform-box) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`transition-behavior`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-behavior) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`translate`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/translate) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`trigger-scope`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/trigger-scope) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`vector-effect`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/vector-effect) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`view-timeline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-timeline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`view-timeline-axis`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-timeline-axis) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`view-timeline-inset`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-timeline-inset) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`view-timeline-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-timeline-name) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`view-transition-class`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-transition-class) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`view-transition-group`](https://developer.mozilla.org/en-US/docs/Web/CSS/view-transition-group) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`view-transition-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-transition-name) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`view-transition-scope`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-transition-scope) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`white-space-collapse`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/white-space-collapse) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`white-space-trim`](https://developer.mozilla.org/en-US/docs/Web/CSS/white-space-trim) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`will-change`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/will-change) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`window-drag`](https://developer.mozilla.org/en-US/docs/Web/CSS/window-drag) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
 | [`wrap-inside`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/wrap-inside) | ✓ ✓ ✓ ✗ ✗ (3/5) |  (experimental) |
-| [`x`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/x) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
-| [`y`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/y) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 
 ---
 
