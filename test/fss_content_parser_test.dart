@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fss/fss.dart';
 
-/// Tests for content string and quote property parsing.
+/// Tests for content string and quotes property parsing.
 void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,7 +60,7 @@ void main() {
     });
 
     // -------------------------------------------------------------
-    group('Quote property (open-quote / close-quote)', () {
+    group('Quotes property (open-quote / close-quote)', () {
       test('open-quote uses the CSS default open quote', () {
         const input = '''
           test { 
@@ -79,30 +79,30 @@ void main() {
         expect(styles.transformText(''), '\u201d');
       });
 
-      test('quote property overrides the open quote', () {
+      test('quotes property overrides the open quote', () {
         const input = '''
           test { 
-            quote: "\u00ab" "\u00bb" "\u2039" "\u203a";
+            quotes: "\u00ab" "\u00bb" "\u2039" "\u203a";
             content: open-quote;
           } ''';
         final styles = parseStylesheet(input).first.properties;
         expect(styles.transformText(''), '\u00ab');
       });
 
-      test('quote property overrides the close quote', () {
+      test('quotes property overrides the close quote', () {
         const input = '''
           test { 
-            quote: "\u00ab" "\u00bb" "\u2039" "\u203a";
+            quotes: "\u00ab" "\u00bb" "\u2039" "\u203a";
             content: close-quote;
           } ''';
         final styles = parseStylesheet(input).first.properties;
         expect(styles.transformText(''), '\u00bb');
       });
 
-      test('quote strings decode hex escapes', () {
+      test('quotes strings decode hex escapes', () {
         const input = '''
           test { 
-            quote: "\\201E \\201F" "x" "y" "z";
+            quotes: "\\201E \\201F" "x" "y" "z";
             content: open-quote;
           } ''';
         final styles = parseStylesheet(input).first.properties;
@@ -113,7 +113,7 @@ void main() {
       test('nesting level 1 uses the second quote pair', () {
         const input = '''
           test { 
-            quote: "\u00ab" "\u00bb" "\u2039" "\u203a";
+            quotes: "\u00ab" "\u00bb" "\u2039" "\u203a";
             content: open-quote;
           } ''';
         final styles = parseStylesheet(input).first.properties;
@@ -123,7 +123,7 @@ void main() {
       test('nesting level 1 close-quote uses the second quote pair', () {
         const input = '''
           test { 
-            quote: "\u00ab" "\u00bb" "\u2039" "\u203a";
+            quotes: "\u00ab" "\u00bb" "\u2039" "\u203a";
             content: close-quote;
           } ''';
         final styles = parseStylesheet(input).first.properties;
@@ -133,7 +133,7 @@ void main() {
       test('nesting cycles through the quote list', () {
         const input = '''
           test { 
-            quote: "\u00ab" "\u00bb" "\u2039" "\u203a";
+            quotes: "\u00ab" "\u00bb" "\u2039" "\u203a";
             content: open-quote;
           } ''';
         final styles = parseStylesheet(input).first.properties;
@@ -154,17 +154,17 @@ void main() {
       test('odd number of quotes reuses the last one to close', () {
         const input = '''
           test { 
-            quote: 'a' 'b' 'c';
+            quotes: 'a' 'b' 'c';
             content: close-quote;
           } ''';
         final styles = parseStylesheet(input).first.properties;
         expect(styles.transformText('', nesting: 1), 'c');
       });
 
-      test('quote does not affect plain content strings', () {
+      test('quotes do not affect plain content strings', () {
         const input = '''
           test { 
-            quote: "\u00ab" "\u00bb";
+            quotes: "\u00ab" "\u00bb";
             content: "hello";
           } ''';
         final styles = parseStylesheet(input).first.properties;

@@ -2,6 +2,8 @@
 
 Complete internal restructuring. Adding support for more CSS attributes and fixing many issues.
 
+* Renamed two non-standard property names to their standard CSS names:
+  `accent_color` is now `accent-color` and `quote` is now `quotes`.
 * Added support for the CSS value functions `calc()`, `min()`, `max()` and
   `clamp()` for length values. They can be used everywhere a size is
   accepted (width/height, margin, padding, border width, font-size,

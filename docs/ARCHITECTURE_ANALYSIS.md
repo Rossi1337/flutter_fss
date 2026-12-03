@@ -101,7 +101,7 @@ Right now `FssRuleBlock` is simultaneously:
 - and a **paint/computation engine** (`textStyle`, `border`, `borderRadius`,
   `boxShadow`, `backgroundGradient`/`_parseLinearGradient`/`_parseRadialGradient`/
   `_parseSweepGradient`, `transformMatrix`, `padding`, `margin`, `constraints`,
-  text-transform + `transformText` + `content`/`quote` handling).
+  text-transform + `transformText` + `content`/`quotes` handling).
 
 Recommendation:
 - Keep `FssRuleBlock` as a near-pure property store + var resolution.
@@ -240,7 +240,7 @@ related, and (c) a handful of everyday value types and properties.
   `text-overflow`, `white-space`, `vertical-align`, `direction`,
   `list-style-type/image`.
 - **Misc:** `transform` (matrices, degrees), `visibility`, `content` +
-  `quote` (open/close-quote with nesting), dashed borders (`-fss-…` proprietary).
+  `quotes` (open/close-quote with nesting), dashed borders (`-fss-…` proprietary).
 - **Media queries:** `@media` with width/height conditions (subset).
 
 ### 4.3 Major gaps (by importance)
@@ -252,7 +252,7 @@ related, and (c) a handful of everyday value types and properties.
   `:nth-child`, etc. (state/interaction styling is impossible from the sheet —
   you must drive it from Dart.)
 - No **pseudo-elements** as real boxes: `::before`/`::after` are not modeled as
-  separate generated elements (only `content`/`quote` text substitution works).
+  separate generated elements (only `content`/`quotes` text substitution works).
 - No `:not()`, `:is()`, `:has()`.
 
 **B. Layout & positioning — intentionally out of scope, but it bites**

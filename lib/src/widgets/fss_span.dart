@@ -10,7 +10,7 @@ class FssSpan extends FssWidget {
 
   /// The quote nesting level for `content: open-quote`/`close-quote`.
   ///
-  /// Level 0 (the default) selects the first quote pair of the `quote`
+  /// Level 0 (the default) selects the first quote pair of the `quotes`
   /// property, level 1 the second one and so on, cycling through the list.
   final int nesting;
 

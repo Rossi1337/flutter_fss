@@ -1,12 +1,12 @@
 import 'package:fss/src/parser/fss_property_value.dart';
 
-/// The CSS default for the `quote` property, decoded:
+/// The CSS default for the `quotes` property, decoded:
 /// left/right double quote and left/right single quote.
 const _defaultQuotes = ['\u201c', '\u201d', '\u2018', '\u2019'];
 
 /// Parses a content replacement value.
 ///
-/// [quotes] is the decoded `quote` property value (a list of alternating
+/// [quotes] is the decoded `quotes` property value (a list of alternating
 /// open/close quote strings). If it is null or empty the CSS default is
 /// used. [nesting] is the quote nesting level (0 at the top level) and
 /// selects the quote pair to use, cycling through the list.
@@ -56,7 +56,7 @@ String? _selectQuote(List<String>? quotes, int nesting, {required bool close}) {
   return effective[index];
 }
 
-/// Parses a `quote` property value into a list of decoded quote strings.
+/// Parses a `quotes` property value into a list of decoded quote strings.
 ///
 /// The value is a list of strings, each quoted with single or double
 /// quotes and possibly containing CSS escape sequences. Whitespace
