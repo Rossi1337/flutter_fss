@@ -20,12 +20,12 @@ class FssShadowParser {
   /// Parses `<offset-x> <offset-y> [blur] [color]` into a [Shadow].
   Shadow parseShadow(FssPropertyValue valueDef) {
     final values = splitValues(ruleBlock, valueDef.value);
-    final dx = parseSizeDef(valueDef.subValue(values[0])).getPixelSize(base);
+    final dx = parseSizeDef(valueDef.subValue(values[0]), base: base).getPixelSize(base);
     final dy = values.length > 1
-        ? parseSizeDef(valueDef.subValue(values[1])).getPixelSize(base)
+        ? parseSizeDef(valueDef.subValue(values[1]), base: base).getPixelSize(base)
         : 0.0;
     final blur = values.length > 2
-        ? parseSizeDef(valueDef.subValue(values[2])).getPixelSize(base)
+        ? parseSizeDef(valueDef.subValue(values[2]), base: base).getPixelSize(base)
         : 0.0;
     final color = values.length > 3
         ? parseColorDef(valueDef.subValue(values[3]))
@@ -36,15 +36,15 @@ class FssShadowParser {
   /// Parses `<offset-x> <offset-y> [blur] [spread] [color]` into a [BoxShadow].
   BoxShadow parseBoxShadow(FssPropertyValue valueDef) {
     final values = splitValues(ruleBlock, valueDef.value);
-    final dx = parseSizeDef(valueDef.subValue(values[0])).getPixelSize(base);
+    final dx = parseSizeDef(valueDef.subValue(values[0]), base: base).getPixelSize(base);
     final dy = values.length > 1
-        ? parseSizeDef(valueDef.subValue(values[1])).getPixelSize(base)
+        ? parseSizeDef(valueDef.subValue(values[1]), base: base).getPixelSize(base)
         : 0.0;
     final blur = values.length > 2
-        ? parseSizeDef(valueDef.subValue(values[2])).getPixelSize(base)
+        ? parseSizeDef(valueDef.subValue(values[2]), base: base).getPixelSize(base)
         : 0.0;
     final spread = values.length > 3
-        ? parseSizeDef(valueDef.subValue(values[3])).getPixelSize(base)
+        ? parseSizeDef(valueDef.subValue(values[3]), base: base).getPixelSize(base)
         : 0.0;
     final color = values.length > 4
         ? parseColorDef(valueDef.subValue(values[4]))

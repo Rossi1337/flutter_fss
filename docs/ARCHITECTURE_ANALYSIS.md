@@ -274,8 +274,79 @@ related, and (c) a handful of everyday value types and properties.
 - **`opacity`** — *not present at all* (surprising omission for a styling
   layer; you can fake it via `rgba` backgrounds but not for text/content).
 - **`cursor`** — not present (minor on Flutter, but expected for parity).
-- **`calc()`, `min()`, `max()`, `clamp()`** — not supported → no
-  math-on-size expressions.
+- ~~**`calc()`, `min()`, `max()`, `clamp()`**~~ → **DONE** (first pass):
+  supported via `fss_value_function.dart` (tokenizing recursive-descent
+  evaluator) and wired into `FssSize.parse(def, {base})`, so every size
+  path (width/height, margin, padding, border width, font-size, shadows,
+  transforms, media queries) accepts the functions, including
+  `calc(var(--x) + 10px)`. `em`/`rem`/`vw`/`vh` resolve against the
+  usual `FssBase`. **`%` operands are not supported yet** (explicit
+  `FssParseException`; marker test in `test/fss_calc_test.dart`).
+  See the open decision below for complexity/perf assessment.
+
+#### Open decision: `%` support (value functions and in general)
+
+Status: **open** – may stay a documented limitation. Today `%` is not
+a half-state: `FssSize.getPixelSize()` has no `'%'` case, so
+`width: 50%` already throws on access (except the unrelated
+`opacity: 50%`, `rgba()` alpha and gradient stops, which have their
+own paths).
+
+**Why it is more than "one more unit"** – CSS `%` is *parent-relative*
+and only knowable at **layout time**, while FSS resolution is static and
+memoized (`FssRuleBlock.getSize()` → `FssBase` → `double?`, cached in
+`_sizeCache`/`FssComputedStyle`, with value-equality driving
+rebuild suppression in `FssParent`). Parent size does not exist at
+resolve time. Also note: `font-size: %` is the one outlier – it is
+relative to the *parent's font size* and therefore **statically
+resolvable today**, just like `em`.
+
+Complexity per area (math is cheap; the API split is the cost):
+
+| Area | Effort | Notes |
+|---|---|---|
+| `font-size: %` | S | Statically resolvable, no layout impact. Immediate win. |
+| `width`/`height: %` | M | Wrap the `FssBlock` `Container` in `FractionallySizedBox`. O(1) per layout. |
+| `calc(50% - 10px)` (width/height) | M | Own `SingleChildLayoutDelegate` (`f * constraint − x`). O(1). |
+| `margin`/`padding: %` | M–L | No Flutter building block; needs a `RenderBox` (analogous to `RenderPadding`) computing the fraction of the *incoming constraint width* (CSS: even vertical margins reference the parent **width**). Also must decide the CSS rule "`%` height with `auto` parent height = auto". |
+| `border-radius: %` | L (defer) | Relative to the **own** box → size only known at paint time; `BoxDecoration.borderRadius` is static. |
+
+The two real costs, in both cases larger than the evaluation itself:
+1. **API split**: `getSize()`/`width`/`height` currently return
+   `double?` (already resolved). `%` cannot be resolved statically, so
+   the unit has to flow through un-resolved (e.g. `FssSize? getSizeRaw()`)
+   and the widget layer (`FssBlock`) needs two consumption paths
+   (`double` as today vs `%` → layout wrapper). Touches
+   `FssComputedStyle`, `FssRuleBlock`, both widget files – but the
+   *resolution* layer stays memoized.
+2. **Test infrastructure**: width/margin `%` needs widget tests with
+   real constraints (the widget/golden test lane that roadmap item 5
+   still lists as open), not just parser tests.
+
+**Performance impact** – keeping `%` consumption strictly in the layout
+layer (never resolving layout sizes back into the rule block, which
+would create a layout → resolve → rebuild feedback loop):
+- Steady state (no resize): ≈ 0 – layout does not re-run, painting
+  unchanged.
+- `font-size: %`: one multiply at resolve time, memoized like every
+  other size. Negligible.
+- width/height `%`: one extra `RenderProxyBox`/delegate **only for
+  affected widgets**, O(1) per layout pass, no repaint cost. Avoid
+  `LayoutBuilder`-style approaches – they re-run the builder on every
+  constraint change and are the only variant with real rebuild cost on
+  resize.
+- Rebuild suppression in `FssParent` is *not* broken: it is based on
+  value equality of rule blocks, which is independent of *how* a `%`
+  style is rendered.
+- Footprint: "one multiplication per `%` property, per layout pass".
+
+**Recommended staging** (each step independently shippable): 1)
+`font-size: %` (static, S); 2) `width/height` + `calc(f% ± xpx)` via
+`FractionallySizedBox`/delegate (M); 3) `margin`/`padding` `%` via own
+RenderBox (M–L); 4) `border-radius` `%` only if actually requested.
+Alternative: keep `%` as a **documented limitation** (like layout &
+positioning) – the explicit exception message + marker test already
+make that state honest.
 - No `aspect-ratio`, no `gap`, no `filter`, no `backdrop-filter`, no `mix-blend-mode`.
 - **`box-shadow` shorthand without spread** — only the full 5-value form
   `offset-x offset-y blur spread color` parses. The common CSS shorthand that
@@ -320,7 +391,7 @@ related, and (c) a handful of everyday value types and properties.
 | Layout & positioning | **Out of scope / missing** (by design) |
 | Motion (transitions/animations) | **Missing** |
 | Interaction (hover/focus) | **Missing** (no pseudo-classes) |
-| Everyday extras (`opacity`, `calc`, `cursor`) | **Missing** |
+| Everyday extras (`opacity`, `calc`, `cursor`) | `opacity` + `calc()/min()/max()/clamp()` done (no `%` yet); `cursor` missing |
 
 ---
 
@@ -337,8 +408,10 @@ related, and (c) a handful of everyday value types and properties.
    `fss_border_value_parser`, `fss_content_parser`, plus size/color/gradient
    additions) in dedicated modules. Gradient parsing now lives next to the
    other value parsers in the parser layer.
-3. **Add the cheap, high-value missing properties**: `opacity`, `calc()`/
-   `min/max/clamp` on `FssSize`, `cursor`. `opacity` especially.
+3. **Add the cheap, high-value missing properties**: ~~`opacity`~~ (DONE),
+   ~~`calc()`/`min/max/clamp` on `FssSize`~~ (DONE, first pass),
+   `cursor`. `%` support is an **open decision** (keep as limitation vs.
+   staged implementation) – see the assessment in 4.3C.
 4. **Extend selectors** with pseudo-classes that map to Flutter state
    (`:hover`/`:focus`/`:disabled` via a "state" param threaded through
    `resolveStyles`, mirroring how media is threaded) — this unlocks interactive
