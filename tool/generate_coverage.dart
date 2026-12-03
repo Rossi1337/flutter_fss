@@ -52,7 +52,8 @@ const _notes = {
       'shorthand (width, color) via text-stroke-width/-color',
   'visibility': 'visible, hidden',
   'overflow': 'visible, hidden, auto, scroll',
-  'accent_color': 'non-standard FSS name for accent-color',
+  'accent-color': 'any color',
+  'quotes': 'quote strings for open-quote/close-quote (with nesting)',
   'margin': 'shorthand; incl. block/inline logical properties',
   'padding': 'shorthand',
   'border': 'shorthand; per side (top/right/bottom/left), style, color, width',
@@ -322,14 +323,6 @@ String _norm(String s) => s.toLowerCase();
 
 String _fssOnlyNote(String n) {
   if (n.startsWith('-fss-')) return 'FSS-proprietary';
-  if (n == 'accent_color') {
-    return 'FSS spells it with an underscore; MDN BC data tracks the '
-        'standard name `accent-color`';
-  }
-  if (n == 'quote') {
-    return 'FSS spells it `quote`; MDN BC data tracks the standard '
-        'name `quotes`';
-  }
   if (n.startsWith('text-stroke')) {
     return 'MDN only tracks the `-webkit-text-stroke*` variants; '
         'FSS supports the unprefixed names';

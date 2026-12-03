@@ -417,7 +417,7 @@ class FssRuleBlock {
 
   String _replaceContent(String input, {int nesting = 0}) {
     final contentMode = get(FssProperty.content.name);
-    final quotesValue = get(FssProperty.quote.name);
+    final quotesValue = get(FssProperty.quotes.name);
     final quotes = quotesValue == null ? null : parseQuotes(quotesValue.value);
     return replaceContent(contentMode, input, quotes: quotes, nesting: nesting);
   }

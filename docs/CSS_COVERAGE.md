@@ -11,8 +11,8 @@ This matrix compares the CSS properties tracked by MDN Browser Compatibility Dat
 | Metric | Value |
 |---|---|
 | Standard CSS properties (excl. vendor-prefixed, non-deprecated) | 607 |
-| **FSS supported** | **84 (14% of standard)** |
-| Missing (candidate roadmap) | 523 |
+| **FSS supported** | **86 (14% of standard)** |
+| Missing (candidate roadmap) | 521 |
 | Vendor-prefixed (out of scope) | 51 |
 | Deprecated (excluded) | 19 |
 
@@ -24,6 +24,7 @@ _Browser support_ = how many of the five major browsers (Chrome, Firefox, Safari
 
 | Property | Browser support | FSS notes |
 |---|---|---|
+| [`accent-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/accent-color) | ✓ ✓ ✓ ✗ ✗ (3/5) | any color |
 | [`background-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-color) | ✓ ✓ ✓ ✓ ✓ (5/5) | color + gradients |
 | [`background-image`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-image) | ✓ ✓ ✓ ✓ ✓ (5/5) | url, asset name, linear/radial/sweep gradient, calc()/var() values |
 | [`background-position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-position) | ✓ ✓ ✓ ✓ ✓ (5/5) | also `center`; no `%`/`px` offsets |
@@ -93,6 +94,7 @@ _Browser support_ = how many of the five major browsers (Chrome, Firefox, Safari
 | [`padding-left`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-left) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`padding-right`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-right) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`padding-top`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding-top) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
+| [`quotes`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/quotes) | ✓ ✓ ✓ ✓ ✓ (5/5) | quote strings for open-quote/close-quote (with nesting) |
 | [`text-align`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-align) | ✓ ✓ ✓ ✓ ✓ (5/5) | left, right, center, justify, start, end |
 | [`text-decoration`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-decoration) | ✓ ✓ ✓ ✓ ✓ (5/5) | line, style, color, thickness (incl. shorthand) |
 | [`text-decoration-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-decoration-color) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
@@ -117,8 +119,6 @@ FSS supports these, but MDN BC data has no entry under the exact name (either FS
 - `-fss-list-symbol-width` — FSS-proprietary
 - `-fss-screen-height` — FSS-proprietary
 - `-fss-screen-width` — FSS-proprietary
-- `accent_color` — FSS spells it with an underscore; MDN BC data tracks the standard name `accent-color`
-- `quote` — FSS spells it `quote`; MDN BC data tracks the standard name `quotes`
 - `text-stroke` — MDN only tracks the `-webkit-text-stroke*` variants; FSS supports the unprefixed names
 - `text-stroke-color` — MDN only tracks the `-webkit-text-stroke*` variants; FSS supports the unprefixed names
 - `text-stroke-width` — MDN only tracks the `-webkit-text-stroke*` variants; FSS supports the unprefixed names
@@ -194,7 +194,6 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`overflow-y`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-y) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`pointer-events`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/pointer-events) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`position`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
-| [`quotes`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/quotes) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`right`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/right) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`table-layout`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/table-layout) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
 | [`text-indent`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-indent) | ✓ ✓ ✓ ✓ ✓ (5/5) | — |
@@ -304,7 +303,6 @@ Sorted by browser support (most widely used first), then alphabetically. This is
 | [`word-break`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/word-break) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`writing-mode`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/writing-mode) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
 | [`zoom`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/zoom) | ✓ ✓ ✓ ✓ ✗ (4/5) | — |
-| [`accent-color`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/accent-color) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`alignment-baseline`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/alignment-baseline) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`all`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/all) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
 | [`anchor-name`](https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/anchor-name) | ✓ ✓ ✓ ✗ ✗ (3/5) | — |
